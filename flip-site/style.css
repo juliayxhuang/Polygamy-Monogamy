@@ -1,0 +1,202 @@
+/* Barebones. Every value marked TBD is undecided: Julia sets it after seeing it on screen.
+   Rules: one typeface, monogamy side black and white only, polygamy side the four colours plus black. */
+:root {
+  --font-standin: "Gramercy", serif;  /* ABC Gramercy Superfamily Variable Trial (fonts/). Trial licence: not for a public site. */
+  --size-small: medium;             /* TBD */
+  --size-body: medium;              /* TBD */
+  --size-display: medium;           /* TBD */
+  --space-tbd: 1em;                 /* TBD */
+  --measure-tbd: 40em;              /* TBD: width of the text column */
+  --wordmark-width-tbd: 10em;       /* TBD */
+  --wordmark-width-home-tbd: 30em;  /* TBD */
+
+  --black: #000000;
+  --white: #ffffff;
+  --green: #40AD48;
+  --cyan: #00ADEF;
+  --yellow: #FFF100;
+  --magenta: #EC008B;
+  --poly-bg-tbd: var(--yellow);     /* TBD: used on polygamy pages that have no design yet */
+  /* Colours taken from the Figma frames (polygamy side) */
+  --poly-pink: #f87a9c;             /* Home, nav */
+  --poly-lime: #acd96f;             /* Smorgasbord */
+  --poly-gold: #ebcb41;             /* Coraline */
+  --poly-ice: #b4dbe2;              /* Anja */
+}
+
+@font-face { font-family: "Gramercy"; src: url("fonts/ABCGramercySuperfamilyVariableTrial.ttf"); font-style: normal; font-weight: 100 900; }
+@font-face { font-family: "Gramercy"; src: url("fonts/ABCGramercySuperfamilyVariableTrialItalic.ttf"); font-style: italic; font-weight: 100 900; }
+html { font-optical-sizing: none; font-family: var(--font-standin); font-size: var(--size-body); font-weight: normal; line-height: 1.4; }
+body { margin: 0; color: var(--black); background: var(--white); }
+html[data-side="poly"] body { background: var(--poly-bg-tbd); }
+html.turning { overflow: hidden; }
+#turn { min-height: 100vh; padding: var(--space-tbd); box-sizing: border-box; }
+
+a { color: inherit; }
+a[aria-current="page"] { text-decoration: none; }
+h1, h2 { font-size: var(--size-display); font-weight: normal; margin: 0 0 var(--space-tbd); }
+button { font: inherit; font-size: var(--size-small); color: inherit; background: none; border: 1px solid currentColor; padding: .25em .75em; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Navigation: the same layout on both sides */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-tbd); margin-bottom: calc(var(--space-tbd) * 2); font-size: var(--size-small); }
+nav { display: flex; flex-wrap: wrap; gap: var(--space-tbd); }
+
+/* The wordmark: the ambigram. Upright it reads monogamy; turned 180° it reads polygamy. */
+.wordmark { width: var(--wordmark-width-tbd); max-width: 90vw; touch-action: none; cursor: grab; }
+.wordmark:active { cursor: grabbing; }
+.wordmark svg { display: block; width: 100%; height: auto; }
+html[data-side="poly"] .wordmark svg { transform: rotate(180deg); }
+.wordmark--home { width: var(--wordmark-width-home-tbd); margin: 0 auto var(--space-tbd); }
+
+/* Monogamy: centred. Polygamy: asymmetric (column pushed to one side). */
+.page { max-width: var(--measure-tbd); }
+html[data-side="mono"] .page { margin-inline: auto; text-align: center; }
+html[data-side="poly"] .page { margin-inline: auto 0; text-align: left; }
+html[data-side="mono"] .home { text-align: center; }
+html[data-side="poly"] .home { text-align: left; }
+html[data-side="mono"] .p, html[data-side="poly"] .m { display: none; }
+
+/* Interviews: Aiden and Louis lead on the monogamy side, Coraline and Anja on the polygamy side */
+.people { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.people li { margin-bottom: var(--space-tbd); }
+html[data-side="mono"] .person-aiden { order: 1; }
+html[data-side="mono"] .person-louis { order: 2; }
+html[data-side="mono"] .person-coraline { order: 3; }
+html[data-side="mono"] .person-anja { order: 4; }
+html[data-side="poly"] .person-coraline { order: 1; }
+html[data-side="poly"] .person-anja { order: 2; }
+html[data-side="poly"] .person-aiden { order: 3; }
+html[data-side="poly"] .person-louis { order: 4; }
+
+.transcript p { margin: 0 0 var(--space-tbd); }
+
+/* Placeholders look unfinished on purpose */
+.placeholder { border: 1px solid currentColor; padding: var(--space-tbd); margin: 0 0 var(--space-tbd); }
+
+/* ---------- Polygamy side, built from Figma (frames are 1512 wide; 1 unit = 1/1512 of the page width) ---------- */
+html[data-side="poly"] body.designed #turn { padding: 0; }
+html[data-side="poly"] body.bg-pink { background: var(--poly-pink); }
+html[data-side="poly"] body.bg-lime { background: var(--poly-lime); }
+html[data-side="poly"] body.bg-gold { background: var(--poly-gold); }
+html[data-side="poly"] body.bg-ice { background: var(--poly-ice); }
+.stage { position: relative; container-type: inline-size; overflow: hidden; --u: min(100cqw / 1512, 100dvh / 982); font-feature-settings: "ss06" 1; font-weight: 400; line-height: normal; }
+.stage a, .stage button.t { text-decoration: none; }
+.stage button.t { border: 0; padding: 0; background: none; font-family: inherit; font-weight: inherit; line-height: inherit; font-feature-settings: inherit; color: inherit; text-align: left; }
+.stage .abs { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); white-space: nowrap; margin: 0; }
+.stage .t26 { font-size: calc(26 * var(--u)); }
+.stage .t39 { font-size: calc(39 * var(--u)); }
+.stage .t65 { font-size: calc(65 * var(--u)); }
+.stage .t91 { font-size: calc(91 * var(--u)); }
+.stage .t130 { font-size: calc(130 * var(--u)); }
+.stage .col { white-space: normal; width: calc(811 * var(--u)); }
+.stage .col p { margin: 0; }
+.stage .col p + p { margin-top: 0; }
+.stage .c-magenta { color: var(--magenta); }
+.stage .c-green { color: var(--green); }
+.stage-screen { height: calc(982 * var(--u)); min-height: 100vh; }
+.stage-long { height: calc(8832 * var(--u)); }
+
+/* Polygamy home */
+.p-home-mark { position: absolute; left: 50%; top: 50%; width: calc(1332 * var(--u)); transform: translate(-50%, -50%) rotate(180deg); cursor: grab; touch-action: none; }
+.p-home-mark img { display: block; width: 100%; height: auto; }
+.p-glyph { position: absolute; top: 0; font-size: calc(91 * var(--u)); font-feature-settings: "swsh" 1; line-height: normal; }
+.p-glyph-a { left: 0; width: calc(46 * var(--u)); transform: scaleY(-1); }
+.p-glyph-b { left: calc(46 * var(--u)); transform: rotate(180deg); }
+.p-menu-btn { position: absolute; left: calc(50% + 620 * var(--u)); top: calc(44 * var(--u)); width: calc(91 * var(--u)); height: calc(131 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; }
+.stage [hidden] { display: none; }
+
+/* Polygamy smorgasbord */
+.bord-mark { position: absolute; left: 0; top: 50%; width: 100%; height: 0; }
+.bord-mark span { position: absolute; top: calc(var(--y) * var(--u)); left: calc(50% + var(--x) * var(--u)); font-size: calc(130 * var(--u)); white-space: nowrap; }
+.stage .cat { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); cursor: pointer; transition: transform .7s ease, opacity .5s ease; transform-origin: 50% 50%; }
+.stage .filled, .stage button.filled { color: var(--yellow); }
+.bord-opts { position: absolute; left: 50%; top: calc(430 * var(--u)); transform: translateX(-50%); width: calc(1100 * var(--u)); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--u)) calc(34 * var(--u)); }
+.bord-opts button { font-size: calc(39 * var(--u)); }
+.stage.zoomed .cat:not(.on), .stage.zoomed .bord-mark { opacity: 0; pointer-events: none; }
+.bord-close { position: absolute; left: calc(50% + 607 * var(--u)); top: calc(21 * var(--u)); font-size: calc(91 * var(--u)); cursor: pointer; }
+
+/* Flip button on the designed polygamy pages (not in the Figma frames: kept so the page can be turned back) */
+.flip-p { position: fixed; left: var(--space-tbd); bottom: var(--space-tbd); z-index: 5; }
+.bord-mark .flip180 { display: inline-block; transform: rotate(180deg); }
+
+/* Polygamy interviews: pacing between questions and answers (TBD; the mockup spaces them by hand) */
+/* Monogamy side, built from Figma */
+html[data-side="mono"] body.designed-m #turn { padding: 0; }
+.stage { text-align: left; }
+.stage.plain { font-feature-settings: normal; }
+.stage .abs-c { position: absolute; left: 50%; top: calc(var(--y) * var(--u)); transform: translateX(-50%); white-space: nowrap; margin: 0; text-align: center; }
+.stage .it { font-style: italic; }
+.m-home-mark { position: absolute; left: 50%; top: 50%; width: calc(1332 * var(--u)); transform: translate(-50%, -50%); cursor: grab; touch-action: none; }
+.m-home-mark img { display: block; width: 100%; height: auto; }
+.m-menu-btn { position: absolute; left: calc(50% - 90.6 * var(--u)); top: calc(50% - 463 * var(--u)); width: calc(182 * var(--u)); height: calc(131 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; }
+.m-glyph-1 { left: 0; transform: rotate(180deg); }
+.m-glyph-2 { left: calc(85.6 * var(--u)); transform: scaleY(-1); }
+.m-flow { position: relative; padding-top: calc(663 * var(--u)); padding-bottom: calc(300 * var(--u)); }
+.m-col { margin-left: calc(50% - 492 * var(--u)); width: calc(985 * var(--u)); font-size: calc(26 * var(--u)); }
+.m-col p { margin: 0; }
+.m-col .pair { margin-bottom: calc(266 * var(--u)); }
+.m-col .pair:last-child { margin-bottom: 0; }
+.m-col .q { font-style: italic; }
+.pad { padding: var(--space-tbd); }
+
+/* Smorgasbord: notations, save, print, share */
+.bord-notes { position: absolute; left: 50%; top: calc(800 * var(--u)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--u)) calc(34 * var(--u)); width: calc(1100 * var(--u)); font-size: calc(26 * var(--u)); }
+.bord-opts .note { display: block; font-size: calc(26 * var(--u)); text-align: center; }
+.bord-tools { position: fixed; right: var(--space-tbd); bottom: var(--space-tbd); z-index: 5; display: flex; gap: var(--space-tbd); }
+#bord-print { display: none; }
+@media print {
+  body.bg-lime { background: var(--white) !important; }
+  #turn, .flip-p, .bord-tools { display: none !important; }
+  #bord-print { display: block; color: var(--black); font-size: var(--size-body); }
+  #bord-print h2, #bord-print p { margin: 0 0 .5em; }
+}
+.m-col, .stage h1.it { font-feature-settings: normal; }
+.bord-notes button { font-size: calc(26 * var(--u)); }
+
+/* Smorgasbord fits the window: no scrolling. Everything scales with the smaller of the window's width and height. */
+:root { --ux: min(100vw / 1512, 100dvh / 982); }
+html[data-side="poly"] body.fit #turn { min-height: 0; height: 100dvh; overflow: hidden; }
+.stage.stage-fit { height: 100dvh; min-height: 0; --u: min(100cqw / 1512, 100dvh / 982); }
+.stage-fit .bord-opts { top: calc(360 * var(--u)); }
+.stage-fit .bord-opts button { font-size: calc(32 * var(--u)); }
+.stage-fit .bord-notes { top: calc(880 * var(--u)); }
+.stage-fit .bord-notes button { font-size: calc(26 * var(--u)); }
+.stage-fit .bord-opts .note { font-size: calc(22 * var(--u)); }
+.flip-p, .bord-tools button { font-size: max(9px, calc(13 * var(--ux))); padding: .15em .5em; }
+.bord-tools { gap: calc(8 * var(--ux)); }
+
+/* Home button and menu icon: fixed to the top of every page (positions from the polygamy Home frame; the monogamy side reuses them) */
+:root { --uw: calc(100vw / 1512); }
+.chrome-bar { position: fixed; top: 0; left: 0; right: 0; height: 0; z-index: 10; }
+.chrome-home { position: absolute; left: calc(33 * var(--uw)); top: calc(44 * var(--uw)); width: calc(274 * var(--uw)); display: block; touch-action: none; cursor: grab; }
+.chrome-home img { display: block; width: 100%; height: auto; }
+.chrome-home-p img { transform: rotate(180deg); }
+.chrome-menu { position: absolute; left: calc(50% + 643 * var(--uw)); top: calc(39 * var(--uw)); width: calc(80 * var(--uw)); height: calc(92 * var(--uw)); padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; color: inherit; font-weight: 400; line-height: normal; font-size: calc(65 * var(--uw)); font-feature-settings: "swsh" 1; }
+.chrome-menu .g { position: absolute; top: 0; }
+.chrome-menu .g1 { left: calc(33 * var(--uw)); transform: rotate(180deg); }
+.chrome-menu .g2 { left: 0; width: calc(46 * var(--uw)); transform: scaleY(-1); }
+.chrome-nav { position: fixed; inset: 0; z-index: 20; height: 100dvh; container-type: inline-size; overflow: hidden; --u: min(100cqw / 1512, 100dvh / 982); font-weight: 400; line-height: normal; }
+.chrome-nav-p { background: var(--poly-pink); font-feature-settings: "ss06" 1; }
+.chrome-nav-m { background: var(--white); }
+.chrome-nav[hidden] { display: none; }
+.chrome-nav .abs { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); white-space: nowrap; margin: 0; }
+.chrome-nav .abs-c { position: absolute; left: 50%; top: calc(var(--y) * var(--u)); transform: translateX(-50%); white-space: nowrap; margin: 0; text-align: center; }
+.chrome-nav a { text-decoration: none; color: inherit; }
+.chrome-nav .t { border: 0; padding: 0; background: none; font-family: inherit; color: inherit; font-weight: inherit; line-height: inherit; font-feature-settings: inherit; cursor: pointer; }
+.chrome-nav .t65 { font-size: calc(65 * var(--u)); }
+.chrome-nav .t91 { font-size: calc(91 * var(--u)); }
+.chrome-nav .it { font-style: italic; }
+html.bord-zoomed .chrome-menu { visibility: hidden; }
+.chrome-menu-m { width: calc(130 * var(--uw)); left: calc(50% + 600 * var(--uw)); }
+.chrome-menu-m .g1 { left: 0; }
+.chrome-menu-m .g2 { left: calc(61 * var(--uw)); width: auto; }
+
+/* Header: sized from the smaller of the window's width and height, so it never balloons on a wide, short window */
+:root { --uw: min(100vw / 1512, 100dvh / 982); --home-w-tbd: 274; --chrome-top-tbd: 44; --chrome-side-tbd: 33; }
+.chrome-home { left: calc(var(--chrome-side-tbd) * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); width: calc(var(--home-w-tbd) * var(--uw)); }
+.chrome-menu, .chrome-menu-m { left: auto; right: calc(48 * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); width: auto; height: calc(94 * var(--uw)); padding: 0; font-size: inherit; }
+.chrome-menu img { display: block; height: 100%; width: auto; }
+.chrome-close { position: absolute; right: calc(48 * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); height: calc(94 * var(--uw)); display: flex; align-items: center; justify-content: center; }
+.chrome-close-p { width: calc(65 * var(--uw)); font-size: calc(91 * var(--u)); }
+.chrome-close-m { font-size: calc(65 * var(--u)); }
