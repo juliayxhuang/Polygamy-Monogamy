@@ -16,9 +16,28 @@
 
   // phi is how far the page has been turned, -180 to 180. Up to a quarter turn the current side shows;
   // past it the other side takes over, already on its way round, so the ambigram carries on through the swap.
+  // Pages that hold the same interview on both sides (Aiden/Anja, Louis/Coraline): when the side changes, land in the matching interview,
+  // at the same place within it, instead of at the same scroll position in a page of a different length.
+  function measureStage(from) {
+    const line = innerHeight * .4, box = from === "poly" ? ".p" : ".m";
+    const stages = [].slice.call(document.querySelectorAll(".stage[data-pair]")).filter(s => s.closest(box));
+    if (!stages.length) return null;
+    let best = null, bd = 1e12;
+    stages.forEach(s => { const r = s.getBoundingClientRect(), d = line < r.top ? r.top - line : line > r.bottom ? line - r.bottom : 0; if (d < bd) { bd = d; best = { pair: s.dataset.pair, p: clamp((line - r.top) / r.height, 0, 1) }; } });
+    return best;
+  }
+  function placeStage(m, to) {
+    if (!m) return;
+    const box = to === "poly" ? ".p" : ".m", s = [].slice.call(document.querySelectorAll(".stage[data-pair]")).filter(x => x.closest(box) && x.dataset.pair === m.pair)[0];
+    if (!s) return;
+    const r = s.getBoundingClientRect();
+    scrollTo(0, Math.max(0, r.top + scrollY + m.p * r.height - innerHeight * .4));
+  }
   function render() {
-    const past = Math.abs(phi) > 90;
-    root.dataset.side = past ? other(side) : side;
+    const past = Math.abs(phi) > 90, shown = past ? other(side) : side;
+    const carried = root.dataset.side && root.dataset.side !== shown ? measureStage(root.dataset.side) : null;
+    root.dataset.side = shown;
+    if (carried) placeStage(carried, shown);
     if (phi === 0) { turn.style.transform = ""; turn.style.transformOrigin = ""; root.classList.remove("turning"); return; }
     const rot = past ? phi - 180 * Math.sign(phi) : phi;
     root.classList.add("turning");

@@ -1,0 +1,121 @@
+<title>Close Hover Studies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: a grid of white stages, each with the word "Close" and one hover effect; black and white only, set in Gramercy */
+@font-face{font-family:"Gramercy";src:url(data:font/ttf;base64,__FONT__) format("truetype");font-weight:200 1000;font-display:block}
+:root{--bg:#fff;--fg:#000;--mute:#666;--line:#d6d6d6;--page:#f3f3f3;--d:.5s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--mute:#9a9a9a;--line:#333;--page:#141414;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--mute:#9a9a9a;--line:#333;--page:#141414;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--fg);font:14px/1.45 system-ui,sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+h1{font:600 20px/1.2 system-ui,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 22px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.bar label{display:flex;align-items:center;gap:6px}
+.bar input[type=range]{width:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{margin:0;min-width:0;background:var(--bg);border:1px solid var(--line)}
+.stage{height:170px;display:grid;place-items:center;font-family:Gramercy,serif;font-weight:350;font-variation-settings:"opsz" 12;font-size:44px;color:var(--fg);background:var(--bg);overflow:hidden}
+.btn{all:unset;position:relative;display:inline-block;padding:.18em .5em;cursor:pointer;color:inherit;line-height:1.1}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.w{position:relative;display:inline-block;white-space:nowrap;z-index:1}
+.c{display:inline-block;white-space:pre}
+figcaption{padding:10px 12px;border-top:1px solid var(--line)}
+figcaption b{display:block;font-weight:600}
+figcaption span{color:var(--mute);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ease{transition-timing-function:cubic-bezier(.3,.7,.2,1)}
+
+/* 1 line from the centre */
+.fx-line .w::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:1px;background:currentColor;transform:scaleX(0);transition:transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-line.on .w::after{transform:scaleX(1)}
+/* 2 letters open up */
+.fx-open .w{transition:letter-spacing var(--d) cubic-bezier(.3,.7,.2,1),padding var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-open.on .w{letter-spacing:.3em;padding-left:.3em}
+/* 3 letters lift one by one */
+.fx-lift .c{transition:transform var(--d) cubic-bezier(.3,.7,.2,1) calc(var(--i) * 45ms)}
+.fx-lift.on .c{transform:translateY(-.16em)}
+/* 4 struck through */
+.fx-strike .w::after{content:"";position:absolute;left:-.1em;right:-.1em;top:56%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-strike.on .w::after{transform:scaleX(1);transform-origin:left}
+/* 5 brackets close in */
+.fx-brackets .btn::before,.fx-brackets .btn::after{position:absolute;top:50%;margin-top:-.55em;font-size:1.1em;opacity:0;transition:transform var(--d) cubic-bezier(.3,.7,.2,1),opacity var(--d)}
+.fx-brackets .btn::before{content:"[";left:-.45em;transform:translateX(-.45em)}
+.fx-brackets .btn::after{content:"]";right:-.45em;transform:translateX(.45em)}
+.fx-brackets.on .btn::before,.fx-brackets.on .btn::after{opacity:1;transform:none}
+/* 6 curtain, word turns over */
+.fx-curtain .btn::before{content:"";position:absolute;inset:0;background:var(--fg);transform:scaleY(0);transform-origin:bottom;transition:transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-curtain .w{transition:color var(--d)}
+.fx-curtain.on .btn::before{transform:scaleY(1)}
+.fx-curtain.on .w{color:var(--bg)}
+/* 7 shutters close over the word, leaving a slit */
+.fx-shutters .btn::before,.fx-shutters .btn::after{content:"";position:absolute;top:0;bottom:0;width:50%;background:var(--bg);z-index:2;transition:transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-shutters .btn::before{left:0;transform:translateX(-101%);border-right:1px solid var(--fg)}
+.fx-shutters .btn::after{right:0;transform:translateX(101%);border-left:1px solid var(--fg)}
+.fx-shutters.on .btn::before{transform:translateX(-14%)}
+.fx-shutters.on .btn::after{transform:translateX(14%)}
+/* 8 letters turn over */
+.fx-turn .c{transition:transform calc(var(--d) * 1.6) cubic-bezier(.3,.7,.2,1) calc(var(--i) * 50ms)}
+.fx-turn.on .c{transform:rotateX(360deg)}
+.fx-turn .w{perspective:300px}
+/* 9 the word folds into a cross */
+.fx-cross .c{transition:opacity var(--d),filter var(--d),transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-cross.on .c{opacity:0;filter:blur(4px);transform:scale(.6)}
+.fx-cross .btn::before,.fx-cross .btn::after{content:"";position:absolute;left:50%;top:50%;width:.7em;height:1px;background:currentColor;opacity:0;transition:opacity var(--d),transform var(--d) cubic-bezier(.3,.7,.2,1)}
+.fx-cross .btn::before{transform:translate(-50%,-50%) rotate(45deg) scaleX(0)}
+.fx-cross .btn::after{transform:translate(-50%,-50%) rotate(-45deg) scaleX(0)}
+.fx-cross.on .btn::before{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scaleX(1)}
+.fx-cross.on .btn::after{opacity:1;transform:translate(-50%,-50%) rotate(-45deg) scaleX(1)}
+/* 10 a heart underneath fills in */
+.fx-heart .h{position:absolute;left:50%;top:100%;margin-top:-.05em;font-size:.55em;line-height:1;transform:translateX(-50%) translateY(-.4em);opacity:0;transition:transform var(--d) cubic-bezier(.3,.7,.2,1),opacity var(--d)}
+.fx-heart .h i{font-style:normal;position:absolute;left:0;top:0;opacity:0;transition:opacity calc(var(--d) * 1.2) calc(var(--d) * .6)}
+.fx-heart .h b{font-weight:inherit}
+.fx-heart.on .h{opacity:1;transform:translateX(-50%)}
+.fx-heart.on .h i{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+<h1>Close Hover Studies</h1>
+<p class="sub">Hover effects for “Close” on the monogamy menu, in black and white and Gramercy only. Hover or focus a word to see its effect. Each loops by itself when Auto preview is on.</p>
+<div class="bar"><label><input id="auto" type="checkbox" checked>Auto preview</label><label>Speed<input id="spd" type="range" min=".4" max="2" step=".05" value="1"></label></div>
+<div class="grid" id="grid"></div>
+<script>
+(function(){
+var FX=[
+ ['line','Line from the centre','A hairline draws out from the middle, under the word.'],
+ ['open','Letters open','The spacing opens up, as in the interview intro.'],
+ ['lift','Letters lift','Each letter rises a little, one after another.'],
+ ['strike','Struck through','A line crosses the word from the left and leaves to the right.'],
+ ['brackets','Brackets close in','Square brackets slide in and hold the word.'],
+ ['curtain','Curtain','Black rises behind the word and the word turns white.'],
+ ['shutters','Shutters','Two panels close over the word and leave a slit.'],
+ ['turn','Letters turn over','Each letter flips over in turn.'],
+ ['cross','Folds into a cross','The word blurs away and a thin ✕ draws in its place.'],
+ ['heart','Heart fills','A small ♡ appears underneath and fills to ♥, as on Back to top.']
+];
+var grid=document.getElementById('grid'),cards=[];
+FX.forEach(function(f){
+ var fig=document.createElement('figure');fig.className='card fx-'+f[0];
+ var st=document.createElement('div');st.className='stage';
+ var b=document.createElement('button');b.className='btn';b.type='button';b.setAttribute('aria-label','Close');
+ var w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');
+ Array.from('Close').forEach(function(ch,i){var s=document.createElement('span');s.className='c';s.style.setProperty('--i',i);s.textContent=ch;w.appendChild(s)});
+ b.appendChild(w);
+ if(f[0]==='heart'){var h=document.createElement('span');h.className='h';h.setAttribute('aria-hidden','true');h.innerHTML='<b>♡</b><i>♥</i>';b.appendChild(h)}
+ st.appendChild(b);
+ var cap=document.createElement('figcaption');cap.innerHTML='<b></b><span></span>';cap.firstChild.textContent=f[1];cap.lastChild.textContent=f[2];
+ fig.append(st,cap);grid.appendChild(fig);
+ var hover=false;
+ function set(v){fig.classList.toggle('on',v)}
+ st.addEventListener('pointerenter',function(){hover=true;set(true)});
+ st.addEventListener('pointerleave',function(){hover=false;set(false)});
+ b.addEventListener('focus',function(){set(true)});b.addEventListener('blur',function(){set(false)});
+ cards.push({fig:fig,set:set,hover:function(){return hover}});
+});
+var auto=document.getElementById('auto'),spd=document.getElementById('spd'),on=false,timer=null;
+function tick(){on=!on;cards.forEach(function(c){if(!c.hover())c.set(on)})}
+function run(){clearInterval(timer);if(auto.checked){on=false;tick();timer=setInterval(tick,1800/parseFloat(spd.value))}else cards.forEach(function(c){if(!c.hover())c.set(false)})}
+auto.addEventListener('change',run);
+spd.addEventListener('input',function(){document.documentElement.style.setProperty('--d',(.5/parseFloat(spd.value)).toFixed(3)+'s');run()});
+run();
+})();
+</script>

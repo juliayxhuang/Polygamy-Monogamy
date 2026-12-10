@@ -1,0 +1,224 @@
+<title>Polygamy / Monogamy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Layout: one set of facts. Monogamy sets them as pairs on a centred column; polygamy sets the same facts as a scattered crowd. */
+body { --p: 0; background: color-mix(in srgb, var(--grey), var(--yellow) calc(var(--p) * 100%)); }
+
+.hero { display: grid; gap: 14px; padding-block: 36px 8px; }
+[data-side="mono"] .hero { justify-items: center; text-align: center; }
+[data-side="poly"] .hero { justify-items: start; text-align: left; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.stage { width: min(100%, 900px); padding-block: 10px; }
+#amb {
+  width: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  color: color-mix(in srgb, var(--ink), var(--blue) calc(var(--p) * 100%));
+  will-change: transform;
+}
+#amb:active { cursor: grabbing; }
+#amb svg { display: block; width: 100%; height: auto; overflow: visible; }
+.reads { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0; font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+[data-side="mono"] .controls { justify-content: center; }
+.btn {
+  font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper); border: 0; padding: 12px 16px; cursor: pointer;
+}
+.btn:hover { background: #333; }
+.hint { font-size: 13px; color: var(--muted); }
+.lede { margin: 6px 0 0; max-width: 46ch; font-size: 1.05rem; }
+[data-side="mono"] .lede { font-family: var(--serif); font-size: 1.35rem; line-height: 1.35; }
+[data-side="poly"] .lede { font-family: var(--loud); font-weight: 600; font-size: 1.25rem; line-height: 1.25; }
+
+.mods { margin: 56px auto 0; display: grid; }
+.mod h2 { margin: 0; }
+.items { display: grid; }
+.items > * { min-width: 0; }
+.stat b, .stat span, .stat cite, .quote q, .quote cite, .note p, .note cite, .pairi .tag, .pairi q, .pairi p, .pairi cite { display: block; }
+cite { font-style: normal; }
+.settle { animation: settle .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes settle { from { opacity: .15; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+/* ---- monogamy: centred column, pairs, hairlines, grey ---- */
+[data-side="mono"] .mods { max-width: 34rem; text-align: center; gap: 56px; font-family: var(--serif); }
+[data-side="mono"] .mod h2 {
+  font: 500 .85rem/1 var(--serif); letter-spacing: .3em; text-transform: uppercase;
+  padding-bottom: 14px; border-bottom: 1px solid var(--rule); margin-bottom: 26px;
+}
+[data-side="mono"] .items { gap: 26px; }
+[data-side="mono"] .mod-stats .items { grid-template-columns: 1fr 1fr; gap: 30px 0; }
+[data-side="mono"] .stat { padding: 0 14px; }
+[data-side="mono"] .stat:nth-child(odd) { border-right: 1px solid var(--rule); }
+[data-side="mono"] .stat b { font: 500 3.4rem/1 var(--serif); }
+[data-side="mono"] .stat span { font-size: 1.15rem; line-height: 1.3; margin-top: 8px; }
+[data-side="mono"] cite { font: italic 400 .95rem/1.3 var(--serif); color: var(--muted); margin-top: 6px; }
+[data-side="mono"] .quote q { font: italic 500 1.55rem/1.3 var(--serif); quotes: "\201C" "\201D"; }
+[data-side="mono"] .note p, [data-side="mono"] .pairi p { font-size: 1.2rem; line-height: 1.4; margin: 0; }
+[data-side="mono"] .pairi { padding-block: 4px; }
+[data-side="mono"] .pairi .tag { font: 500 .78rem/1 var(--serif); letter-spacing: .26em; text-transform: uppercase; margin-bottom: 8px; color: var(--muted); }
+[data-side="mono"] .pairi q { font: italic 500 1.6rem/1.2 var(--serif); quotes: "\201C" "\201D"; }
+[data-side="mono"] .pairi + .pairi { border-top: 1px solid var(--rule); padding-top: 22px; }
+
+/* ---- polygamy: off-grid, colour, loud ---- */
+[data-side="poly"] .mods {
+  max-width: 1120px; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 44px 18px; font-family: var(--loud);
+}
+[data-side="poly"] .mod { grid-column: span 12; }
+[data-side="poly"] .mod:nth-child(1) { grid-column: 1 / span 10; transform: rotate(-1.2deg); }
+[data-side="poly"] .mod:nth-child(2) { grid-column: 3 / span 10; transform: rotate(1deg); }
+[data-side="poly"] .mod:nth-child(3) { grid-column: 1 / span 9; transform: rotate(-.6deg); }
+[data-side="poly"] .mod:nth-child(4) { grid-column: 4 / span 9; transform: rotate(1.2deg); }
+[data-side="poly"] .mod:nth-child(5) { grid-column: 2 / span 11; transform: rotate(-1deg); }
+[data-side="poly"] .mod h2 {
+  font: 800 clamp(2.1rem, 6vw, 4.4rem)/.95 var(--loud); letter-spacing: -.035em; margin-bottom: 18px;
+  animation: glitch 3.4s steps(1) infinite;
+}
+@keyframes glitch {
+  0%, 84%, 100% { text-shadow: 3px 0 var(--pink), -3px 0 var(--blue); transform: none; }
+  87% { text-shadow: -7px 2px var(--pink), 7px -2px var(--blue); transform: translateX(-4px); }
+  92% { text-shadow: 6px -2px var(--green), -5px 2px var(--pink); transform: translateX(5px); }
+}
+[data-side="poly"] .items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+[data-side="poly"] .items > * {
+  flex: 1 1 230px; padding: 16px 18px 18px; box-shadow: 6px 6px 0 var(--ink); border: 2px solid var(--ink);
+}
+[data-side="poly"] .items > :nth-child(odd) { transform: rotate(-1.6deg); }
+[data-side="poly"] .items > :nth-child(even) { transform: rotate(1.3deg) translateY(10px); }
+[data-side="poly"] .items > :nth-child(5n+1) { background: var(--pink); }
+[data-side="poly"] .items > :nth-child(5n+2) { background: var(--orange); }
+[data-side="poly"] .items > :nth-child(5n+3) { background: var(--yellow); }
+[data-side="poly"] .items > :nth-child(5n+4) { background: var(--blue); color: #fff; }
+[data-side="poly"] .items > :nth-child(5n+5) { background: var(--green); }
+[data-side="poly"] .stat b { font: 800 clamp(3rem, 8vw, 5.2rem)/.9 var(--loud); letter-spacing: -.04em; }
+[data-side="poly"] .stat span { font-weight: 600; font-size: 1.05rem; line-height: 1.2; margin-top: 8px; }
+[data-side="poly"] cite { font: 500 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .05em; margin-top: 10px; opacity: .85; }
+[data-side="poly"] .quote q { font: 800 clamp(1.5rem, 3.4vw, 2.3rem)/1.05 var(--loud); letter-spacing: -.02em; quotes: "\201C" "\201D"; }
+[data-side="poly"] .note p, [data-side="poly"] .pairi p { font-weight: 600; font-size: 1.1rem; line-height: 1.25; margin: 0; }
+[data-side="poly"] .pairi .tag { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+[data-side="poly"] .pairi q { font: 800 clamp(1.7rem, 4vw, 2.8rem)/1 var(--loud); letter-spacing: -.03em; quotes: "\201C" "\201D"; }
+[data-side="poly"] .pairi p { margin-top: 8px; }
+
+@media (max-width: 640px) {
+  [data-side="mono"] .mod-stats .items { grid-template-columns: 1fr; }
+  [data-side="mono"] .stat:nth-child(odd) { border-right: 0; }
+  [data-side="poly"] .mod:nth-child(n) { grid-column: 1 / -1; }
+  [data-side="poly"] .items > :nth-child(even) { transform: rotate(1.3deg); }
+}
+</style>
+
+<body data-side="mono">
+<nav class="site-nav">
+  <a class="brand" href="index.html" aria-label="Polygamy / Monogamy home"><span data-amb></span></a>
+  <ul>
+    <li><a class="page" href="index.html" aria-current="page">The flip</a></li>
+    <li><a class="page" href="defaults.html">Restore defaults</a></li>
+    <li><a class="page" href="smorgasbord.html">Smorgasbord</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <p class="eyebrow">Polygamy / Monogamy · digital companion</p>
+  <div class="stage">
+    <div id="amb" data-amb tabindex="0" role="img" aria-label="The title as an ambigram. Drag it, or press the left or right arrow, to turn it a half turn."></div>
+  </div>
+  <p class="reads" id="reads" aria-live="polite">Reads monogamy</p>
+  <div class="controls">
+    <button class="btn" id="flip" type="button">Flip 180°</button>
+    <span class="hint">or drag the word, or press ← →</span>
+  </div>
+  <p class="lede">A book about relationships that doesn't pick a side. The same facts are below. Turn the title and they change sides.</p>
+</header>
+
+<main class="mods" id="mods"></main>
+
+<footer class="site-foot">
+  <p>Figures and quotes come from the book's research pages and interviews. Interviewees are named by first name only. The two essays reprinted in the book are not quoted here.</p>
+  <p>Sources: YouGov (2020); Haupert et al., Journal of Sex &amp; Marital Therapy (2017); Justin Lehmiller, citing Kinsey Institute research; Anderson et al., Journal of Sex Research (2025); Conley et al. (2013); Kyle York, Journal of Social Philosophy (2023); FOX13 News and The New York Times on Utah (2020); FindLaw and ABA Journal on Somerville and the Respect for Marriage Act.</p>
+  <p>Gramercy, the book's typeface, is not used on this site because its trial licence covers print only. Cormorant Garamond, Bricolage Grotesque and IBM Plex Mono stand in.</p>
+</footer>
+
+<script src="ambigram.js"></script>
+<script>
+const CONTENT = [
+  { h: "In numbers", kind: "stats", items: [
+    { big: "56%", txt: "of Americans said complete monogamy is their ideal", src: "YouGov, January 2020" },
+    { big: "32%", txt: "chose something other than complete monogamy", src: "YouGov, January 2020" },
+    { big: "1 in 5", txt: "single Americans have been in a consensually non-monogamous relationship at some point", src: "Haupert et al., 2017" },
+    { big: "5%", txt: "are in a non-monogamous relationship right now", src: "Justin Lehmiller, citing Kinsey Institute research" }
+  ]},
+  { h: "In their words", kind: "quotes", items: [
+    { q: "I want to be able to devote myself to one person.", who: "Aiden, interview" },
+    { q: "I don't think anyone in this world can be your everything.", who: "Louis, interview" },
+    { q: "Let yourself be free enough to feel, and do, and be.", who: "Coraline, interview" },
+    { q: "We're choosing to be together, not because we're incapable of loving or being attracted to anyone else, but because we want to.", who: "Anja, interview" },
+    { q: "both good, in different ways", who: "Kyle York, philosopher, on monogamy and non-monogamy" }
+  ]},
+  { h: "In the research", kind: "notes", items: [
+    { t: "A review of 35 studies and more than 24,000 people found no significant difference in relationship satisfaction between monogamous and non-monogamous people.", src: "Anderson et al., La Trobe University, 2025" },
+    { t: "When people rated short descriptions of each, monogamy came out ahead on 20 of 22 measures, including traits unrelated to relationships. Researchers call it a halo effect.", src: "Conley et al., 2013" },
+    { t: "Most of this research relies on volunteers, often recruited through non-monogamy communities. Researchers on both sides say more representative studies are needed.", src: "Research notes in the book" }
+  ]},
+  { h: "In the law", kind: "notes", items: [
+    { t: "In 2020 Utah reduced bigamy between consenting adults to an infraction, about the level of a traffic ticket, with fines of up to $750.", src: "FOX13 News; The New York Times, 2020" },
+    { t: "In June 2020 Somerville, Massachusetts became the first U.S. city to recognise relationships of more than two adults. It does not legalise polygamy.", src: "FindLaw; ABA Journal" },
+    { t: "The 2022 Respect for Marriage Act includes an amendment ruling out recognition of polygamous marriages or partnerships of more than two people.", src: "ABA Journal" }
+  ]},
+  { h: "One word, two meanings", kind: "pair", items: [
+    { tag: "A warning", q: "a Sunday smorgasbord", p: "Alan Hawkins, on opening domestic partnerships to polyamorous groups.", src: "ABA Journal" },
+    { tag: "An invitation", q: "relationship smorgasbord", p: "Anja's name for an exercise in her interview, where the same word is an invitation.", src: "Interview" }
+  ]}
+];
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function itemHTML(kind, it) {
+  if (kind === "stats") return `<div class="stat"><b>${esc(it.big)}</b><span>${esc(it.txt)}</span><cite>${esc(it.src)}</cite></div>`;
+  if (kind === "quotes") return `<figure class="quote" style="margin:0"><q>${esc(it.q)}</q><cite>${esc(it.who)}</cite></figure>`;
+  if (kind === "notes") return `<div class="note"><p>${esc(it.t)}</p><cite>${esc(it.src)}</cite></div>`;
+  return `<div class="pairi"><span class="tag">${esc(it.tag)}</span><q>${esc(it.q)}</q><p>${esc(it.p)}</p><cite>${esc(it.src)}</cite></div>`;
+}
+document.getElementById("mods").innerHTML = CONTENT.map(m =>
+  `<section class="mod mod-${m.kind}"><h2>${esc(m.h)}</h2><div class="items">${m.items.map(i => itemHTML(m.kind, i)).join("")}</div></section>`
+).join("");
+
+const body = document.body, amb = document.getElementById("amb"), reads = document.getElementById("reads"), mods = document.getElementById("mods");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let angle = 0, vel = 0, target = 0, dragging = false, startPtr = 0, raf = 0, last = 0;
+
+function render() {
+  const p = (1 - Math.cos(angle * Math.PI / 180)) / 2;      // 0 = reads monogamy, 1 = reads polygamy
+  body.style.setProperty("--p", p.toFixed(3));
+  amb.style.transform = `rotate(${angle}deg)`;
+  const side = p > .5 ? "poly" : "mono";
+  if (body.dataset.side !== side) {
+    body.dataset.side = side;
+    reads.textContent = side === "poly" ? "Reads polygamy" : "Reads monogamy";
+    if (!reduce) { mods.classList.remove("settle"); void mods.offsetWidth; mods.classList.add("settle"); }
+  }
+}
+function tick(now) {
+  const dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
+  if (!dragging) { vel += (120 * (target - angle) - 14 * vel) * dt; angle += vel * dt; }
+  render();
+  if (dragging || Math.abs(target - angle) > .05 || Math.abs(vel) > .05) raf = requestAnimationFrame(tick);
+  else { angle = target; vel = 0; render(); raf = 0; }
+}
+function kick() {
+  if (reduce) { angle = target; vel = 0; render(); return; }
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+function flip(dir = 1) { target = Math.round(target / 180) * 180 + 180 * dir; kick(); }
+
+const ptrAngle = e => { const r = amb.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+amb.addEventListener("pointerdown", e => { dragging = true; amb.setPointerCapture(e.pointerId); startPtr = ptrAngle(e); vel = 0; kick(); });
+amb.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const a = ptrAngle(e); let d = a - startPtr; d = ((d + 540) % 360) - 180;
+  angle += d; startPtr = a;
+});
+const release = () => { if (!dragging) return; dragging = false; target = Math.round(angle / 180) * 180; kick(); };
+amb.addEventListener("pointerup", release); amb.addEventListener("pointercancel", release);
+amb.addEventListener("keydown", e => { if (e.key === "ArrowRight") { flip(1); e.preventDefault(); } if (e.key === "ArrowLeft") { flip(-1); e.preventDefault(); } });
+document.getElementById("flip").addEventListener("click", () => flip(1));
+render();
+</script>

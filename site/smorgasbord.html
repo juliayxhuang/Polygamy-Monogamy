@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Smorgasbord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Layout: a menu to choose from (left), and the card it becomes (right). The card can be turned to its other face, like the title. */
+body { background: var(--paper); }
+.page { display: grid; gap: 32px; padding-block: 32px 0; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.top { display: grid; gap: 22px; }
+h1 { font: 500 clamp(2.6rem, 8vw, 5.4rem)/.95 var(--serif); margin: 0; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 880px; }
+@media (max-width: 600px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.said { padding: 16px 18px 18px; border: 1px solid var(--ink); display: grid; gap: 6px; align-content: start; }
+.said .tag { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.said q { font: italic 500 1.7rem/1.15 var(--serif); quotes: "\201C" "\201D"; }
+.said p { margin: 0; font-size: 14px; color: var(--muted); }
+.said.warn { background: var(--grey); }
+.said.invite { background: var(--yellow); border-width: 2px; transform: rotate(-.8deg); }
+.said.invite p { color: var(--ink); }
+.lede { max-width: 58ch; margin: 0; color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.course { margin-bottom: 30px; }
+.course h2 { font: 500 .85rem/1 var(--serif); letter-spacing: .28em; text-transform: uppercase; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 12px; }
+.course h2 small { font: 400 12px/1 var(--mono); letter-spacing: .04em; text-transform: none; color: var(--muted); }
+.dishes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 600px) { .dishes { grid-template-columns: minmax(0, 1fr); } }
+.dish {
+  text-align: left; background: #faf9f6; border: 1px solid var(--rule); padding: 12px 14px 12px 42px; cursor: pointer; position: relative; display: grid; gap: 3px; align-content: start;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.dish:hover { border-color: var(--ink); }
+.dish::before { content: ""; position: absolute; left: 13px; top: 14px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; }
+.dish[aria-pressed="true"] { background: #fff; border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
+.dish[aria-pressed="true"]::before { background: var(--ink); box-shadow: inset 0 0 0 3px #fff; }
+.dish b { font: 500 1.12rem/1.2 var(--serif); font-size: 1.2rem; }
+.dish span { font-size: 13px; line-height: 1.35; color: var(--muted); }
+
+.plate { position: sticky; top: 16px; display: grid; gap: 14px; }
+@media (max-width: 900px) { .plate { position: static; } }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.tools .field { display: grid; gap: 4px; flex: 1 1 180px; }
+.tools label { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tools input { font: 400 16px var(--sans); padding: 9px 10px; border: 1px solid var(--ink); background: #fff; width: 100%; }
+.btn { font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 11px 13px; cursor: pointer; }
+.btn.alt { background: transparent; color: var(--ink); }
+.btn:hover { background: #333; color: #fff; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+
+.scene { perspective: 1200px; }
+.menu-card { padding: 28px 26px 24px; border: 1px solid var(--ink); position: relative; transition: background .3s, color .3s; min-height: 420px; display: grid; align-content: start; gap: 18px; overflow: hidden; }
+.menu-card .mark { width: 150px; transition: transform .7s cubic-bezier(.5,0,.2,1), color .4s; }
+.menu-card .mark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.menu-card .who { margin: 0; }
+.menu-card .course-out { display: grid; gap: 8px; }
+.menu-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.menu-card .empty { margin: 0; }
+.menu-card .small { margin: 0; font-size: 12px; }
+
+/* classic face: monogamy, restrained and centred */
+.menu-card[data-style="classic"] { background: #faf8f2; color: var(--ink); text-align: center; box-shadow: inset 0 0 0 6px #faf8f2, inset 0 0 0 7px var(--ink); font-family: var(--serif); }
+.menu-card[data-style="classic"] .mark { margin: 0 auto; color: var(--ink); }
+.menu-card[data-style="classic"] .who { font: italic 500 1.5rem/1.2 var(--serif); }
+.menu-card[data-style="classic"] .course-out h3 { font: 500 .78rem/1 var(--serif); letter-spacing: .28em; text-transform: uppercase; margin: 8px 0 4px; color: var(--muted); }
+.menu-card[data-style="classic"] li { font-size: 1.2rem; line-height: 1.25; font-style: italic; }
+.menu-card[data-style="classic"] .empty { font-size: 1.2rem; font-style: italic; color: var(--muted); }
+.menu-card[data-style="classic"] .small { color: var(--muted); font-family: var(--serif); font-size: .95rem; }
+
+/* loud face: polygamy, crowded and bright */
+.menu-card[data-style="loud"] { background: var(--yellow); color: var(--ink); text-align: left; border: 3px solid var(--ink); font-family: var(--loud); }
+.menu-card[data-style="loud"] .mark { color: var(--blue); }
+.menu-card[data-style="loud"] .who { font: 800 2rem/.95 var(--loud); letter-spacing: -.03em; }
+.menu-card[data-style="loud"] .course-out h3 { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; margin: 6px 0 2px; background: var(--ink); color: var(--yellow); display: inline-block; justify-self: start; padding: 5px 8px; }
+.menu-card[data-style="loud"] ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-card[data-style="loud"] li { font: 800 1.05rem/1.05 var(--loud); padding: 8px 10px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.menu-card[data-style="loud"] li:nth-child(5n+1) { background: var(--pink); transform: rotate(-2deg); }
+.menu-card[data-style="loud"] li:nth-child(5n+2) { background: #fff; transform: rotate(1.5deg); }
+.menu-card[data-style="loud"] li:nth-child(5n+3) { background: var(--orange); transform: rotate(-1deg); }
+.menu-card[data-style="loud"] li:nth-child(5n+4) { background: var(--blue); color: #fff; transform: rotate(2deg); }
+.menu-card[data-style="loud"] li:nth-child(5n+5) { background: var(--green); transform: rotate(-1.6deg); }
+.menu-card[data-style="loud"] .empty { font-weight: 800; font-size: 1.3rem; }
+.menu-card[data-style="loud"] .small { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="index.html" aria-label="Polygamy / Monogamy home"><span data-amb></span></a>
+  <ul>
+    <li><a class="page" href="index.html">The flip</a></li>
+    <li><a class="page" href="defaults.html">Restore defaults</a></li>
+    <li><a class="page" href="smorgasbord.html" aria-current="page">Smorgasbord</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <header class="top">
+    <p class="eyebrow">Polygamy / Monogamy · a menu</p>
+    <h1>The smorgasbord</h1>
+    <div class="two">
+      <div class="said warn"><span class="tag">A warning</span><q>a Sunday smorgasbord</q><p>Alan Hawkins, on opening domestic partnerships to polyamorous groups. ABA Journal.</p></div>
+      <div class="said invite"><span class="tag">An invitation</span><q>relationship smorgasbord</q><p>Anja's name for an exercise in her interview.</p></div>
+    </div>
+    <p class="lede">One word, used as a warning on one side of the book and as an invitation on the other. Choose any dishes you like from the menu. The card on the right is yours to turn, copy and keep. No dish is recommended, and an empty plate is a fine answer.</p>
+  </header>
+
+  <div class="layout">
+    <section id="menu" aria-label="Menu"></section>
+
+    <aside class="plate" aria-label="Your menu card">
+      <div class="tools">
+        <div class="field"><label for="who">Menu for</label><input id="who" type="text" maxlength="30" placeholder="someone, or nobody" autocomplete="off"></div>
+        <button class="btn" id="turn" type="button">Turn the card</button>
+      </div>
+      <div class="scene"><div class="menu-card" id="card" data-style="classic"></div></div>
+      <div class="tools">
+        <button class="btn" id="copy" type="button">Copy as text</button>
+        <button class="btn alt" id="clear" type="button">Clear the plate</button>
+      </div>
+      <p class="note" id="note">An example plate is loaded. Clear it to start fresh. Nothing you choose leaves this page.</p>
+    </aside>
+  </div>
+
+  <footer class="site-foot">
+    <p>Each dish's note comes from the book's research pages or interviews. Interviewees are named by first name only.</p>
+    <p>Sources: Psychology Today (2022); Chantal Gautier, The Conversation (2023); Kyle York, Journal of Social Philosophy (2023); Amy Gahran via Psychology Today (2023); FindLaw; ABA Journal; UC Davis School of Law on multi-parent laws.</p>
+  </footer>
+</div>
+
+<script src="ambigram.js"></script>
+<script>
+const COURSES = [
+  { id: "table", name: "Who's at the table", items: [
+    ["one", "One partner at a time", "Serial monogamy: one partner at a time across a lifetime."],
+    ["open", "A couple, open to others", "Committed to each other; either may have sex with other people."],
+    ["poly", "More than one loving relationship", "Polyamory, with everyone's knowledge."],
+    ["triad", "A triad or a quad", "Three or four people, all involved with one another."],
+    ["fidel", "A closed group", "Polyfidelity: a group that agrees not to take on new partners."],
+    ["swing", "Sex without the romance", "Swinging is mostly about sex; romance is not the goal."],
+    ["nolabel", "No label", "Plenty of people who live this way use the labels loosely, or not at all."]
+  ]},
+  { id: "rules", name: "House rules", items: [
+    ["know", "Everyone knows what is happening", "Consent that keeps being checked."],
+    ["chose", "Everyone chose it", "An agreement made by the people in it."],
+    ["change", "Anyone can ask to change the terms", "Terms can be reopened later."],
+    ["talk", "Rules talked through in detail", "Many couples never discuss theirs and assume they agree."],
+    ["flirt", "Flirting is fine", "For some couples flirting counts as betrayal. For others only sex does."],
+    ["nothing", "Talking to people is never off limits", "York: partners can't forbid each other from talking to people."]
+  ]},
+  { id: "steps", name: "Steps", items: [
+    ["love", "Say “I love you”", "A step on what Amy Gahran calls the relationship escalator."],
+    ["live", "Live together", "Another step on the escalator."],
+    ["never", "Never live together", "Someone might have a partner they love but will never live with."],
+    ["marry", "Marry", "Marrying for love became the common expectation only about a century ago."],
+    ["kids", "Raise children", "Children can have more adults around, in any kind of family."],
+    ["skip", "Skip the steps that don't matter to me", "Gahran: choose the steps that matter instead of assuming them."]
+  ]},
+  { id: "net", name: "Safety net", items: [
+    ["hospital", "Hospital visits", "What Somerville's 2020 ordinance granted to domestic partners."],
+    ["benefits", "Shared employment benefits", "Also granted by Somerville's ordinance."],
+    ["protect", "Protection from discrimination", "“Family or relationship structure” is now protected in several cities."],
+    ["parents", "More than two legal parents", "Six states now allow a child more than two."],
+    ["marriage", "Marriage", "In every U.S. state, a marriage is between two people."]
+  ]},
+  { id: "feel", name: "How it feels", items: [
+    ["chosen", "Being the one who is chosen", "York: it feels different from being one choice among several."],
+    ["many", "Many ones", "Louis: “I don't believe in ‘the one.’ I think there are many ones.”"],
+    ["every", "No one has to be everything", "Louis, Coraline and Anja all say no one person can be everything."],
+    ["free", "Free enough to feel", "Coraline: “Let yourself be free enough to feel, and do, and be.”"],
+    ["jeal", "Weighing up jealousy", "York: a couple might decide the pleasure isn't worth the jealousy it would cause."]
+  ]}
+];
+const EXAMPLE = ["one", "know", "change", "hospital", "many"];
+const sel = new Set(EXAMPLE);
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const label = new Map(); COURSES.forEach(c => c.items.forEach(i => label.set(i[0], i[1])));
+
+$("menu").innerHTML = COURSES.map(c =>
+  `<div class="course"><h2>${esc(c.name)}<small>choose any</small></h2><div class="dishes">` +
+  c.items.map(([id, t, g]) => `<button class="dish" type="button" data-id="${id}" aria-pressed="${sel.has(id)}"><b>${esc(t)}</b><span>${esc(g)}</span></button>`).join("") +
+  `</div></div>`
+).join("");
+
+const card = $("card");
+function today() { return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+function renderCard() {
+  const name = $("who").value.trim();
+  const loud = card.dataset.style === "loud";
+  const title = name ? `Menu for ${esc(name)}` : (loud ? "Menu for nobody yet" : "Menu for no one in particular");
+  const parts = COURSES.map(c => ({ c, picked: c.items.filter(i => sel.has(i[0])) })).filter(x => x.picked.length);
+  card.innerHTML =
+    `<div class="mark" id="cardmark" data-amb style="transform:rotate(${loud ? 180 : 0}deg)"></div>` +
+    `<p class="who">${title}</p>` +
+    (parts.length
+      ? parts.map(({ c, picked }) => `<div class="course-out"><h3>${esc(c.name)}</h3><ul>${picked.map(i => `<li>${esc(i[1])}</li>`).join("")}</ul></div>`).join("")
+      : `<p class="empty">${loud ? "Nothing on the plate. Pick something." : "The plate is empty. That is allowed."}</p>`) +
+    `<p class="small">${today()} · Polygamy / Monogamy · no dish recommended</p>`;
+  ambInto(card.querySelector(".mark"));
+}
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest(".dish"); if (!b) return;
+  const id = b.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id);
+  b.setAttribute("aria-pressed", sel.has(id));
+  $("note").textContent = sel.size ? `${sel.size} dish${sel.size > 1 ? "es" : ""} on the plate. Nothing you choose leaves this page.` : "The plate is empty. That is allowed.";
+  renderCard();
+});
+$("who").addEventListener("input", renderCard);
+$("clear").addEventListener("click", () => {
+  sel.clear(); document.querySelectorAll(".dish").forEach(b => b.setAttribute("aria-pressed", "false"));
+  $("note").textContent = "The plate is empty. That is allowed."; renderCard();
+});
+
+/* turn the card: edge-on, swap faces, come back. The mark makes its own half turn. */
+let turning = false;
+$("turn").addEventListener("click", () => {
+  if (turning) return;
+  const next = card.dataset.style === "classic" ? "loud" : "classic";
+  if (reduce) { card.dataset.style = next; renderCard(); return; }
+  turning = true;
+  const mark = card.querySelector(".mark"); if (mark) mark.style.transform = `rotate(${next === "loud" ? 180 : 0}deg)`;
+  const first = card.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 280, easing: "ease-in", fill: "forwards" });
+  first.onfinish = () => {
+    card.dataset.style = next; renderCard();
+    requestAnimationFrame(() => first.cancel());
+    const m2 = card.querySelector(".mark"); if (m2) m2.style.transform = `rotate(${next === "loud" ? 180 : 0}deg)`;
+    card.animate([{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0deg)" }], { duration: 280, easing: "ease-out" }).onfinish = () => { turning = false; };
+  };
+});
+
+function plainText() {
+  const name = $("who").value.trim();
+  const lines = [name ? `MENU FOR ${name.toUpperCase()}` : "MENU", today(), ""];
+  COURSES.forEach(c => { const p = c.items.filter(i => sel.has(i[0])); if (p.length) { lines.push(c.name.toUpperCase()); p.forEach(i => lines.push("- " + i[1])); lines.push(""); } });
+  if (!sel.size) lines.push("(an empty plate)", "");
+  lines.push("Made from Polygamy / Monogamy. No dish recommended.");
+  return lines.join("\n");
+}
+$("copy").addEventListener("click", async () => {
+  const text = plainText(), btn = $("copy");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e) {} ta.remove();
+  }
+  btn.textContent = ok ? "Copied" : "Select the card and copy";
+  setTimeout(() => { btn.textContent = "Copy as text"; }, 1800);
+});
+
+renderCard();
+</script>
+</body>
+</html>

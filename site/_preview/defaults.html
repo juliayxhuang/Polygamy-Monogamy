@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restore Defaults</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<style>/* Shared by all three pages: tokens, site navigation, footer. Light, committed look: the book's paper and ink. */
+:root {
+  --ink: #161616;
+  --paper: #f1f0ec;
+  --grey: #e4e4e1;
+  --rule: #c9c9c3;
+  --muted: #5d5d57;
+  --pink: #ff3d8b;
+  --orange: #ff7a1a;
+  --yellow: #ffd400;
+  --blue: #2b59ff;
+  --green: #16b46a;
+  --focus: #2b59ff;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --loud: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+
+.site-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  position: relative; z-index: 5;
+}
+.site-nav .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; margin-right: auto; }
+.site-nav .brand [data-amb] { width: 84px; transition: transform .6s cubic-bezier(.5,0,.2,1); }
+.site-nav .brand:hover [data-amb], .site-nav .brand:focus-visible [data-amb] { transform: rotate(180deg); }
+.site-nav ul { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
+.site-nav a.page { color: var(--muted); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-nav a.page:hover { color: var(--ink); }
+.site-nav a.page[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+.site-foot {
+  margin-top: 72px; padding-block: 20px 48px; border-top: 1px solid var(--rule);
+  font-size: 13px; color: var(--muted); display: grid; gap: 6px; max-width: 74ch;
+}
+.site-foot p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+<style>
+/* Layout: a mock settings window (left) with the book's notes beside it (right). Greyscale at the default; colour arrives with every change. */
+body { background: var(--paper); }
+.page { display: grid; gap: 24px; padding-block: 32px 0; }
+.intro { max-width: 60ch; display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 500 clamp(2.4rem, 6vw, 4rem)/1 var(--serif); margin: 0; }
+.intro p { margin: 0; color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.win { background: #f8f8f6; border: 1px solid var(--rule); box-shadow: 0 1px 0 #fff inset, 0 10px 30px -18px rgba(0,0,0,.35); }
+.titlebar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: #ecece9; }
+.titlebar [data-amb] { width: 44px; margin-inline: 4px; flex: none; color: var(--ink); will-change: transform; }
+.titlebar [data-amb] svg { display: block; width: 100%; height: auto; overflow: visible; }
+.titlebar h2 { font: 500 14px/1.2 var(--sans); margin: 0; }
+.titlebar small { display: block; font-size: 12px; color: var(--muted); }
+.pips { display: flex; gap: 4px; margin-left: auto; }
+.pip { width: 22px; height: 8px; background: var(--rule); transition: background .3s; }
+.pip.on:nth-child(6n+1) { background: var(--pink); }
+.pip.on:nth-child(6n+2) { background: var(--orange); }
+.pip.on:nth-child(6n+3) { background: var(--yellow); }
+.pip.on:nth-child(6n+4) { background: var(--blue); }
+.pip.on:nth-child(6n+5) { background: var(--green); }
+.pip.on:nth-child(6n+6) { background: var(--pink); }
+
+.row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 8px 20px; padding: 16px; border-bottom: 1px solid #e3e3df; align-items: start; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.row.changed { background: #fff; }
+.row label.name, .row .name { font-weight: 500; font-size: 15px; display: block; }
+.row .help { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-left: 6px; vertical-align: middle; opacity: 0; transition: opacity .2s; }
+.row.changed .dot { opacity: 1; }
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid #b9b9b3; background: #ececea; }
+.seg label { position: relative; flex: 1 1 auto; text-align: center; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.seg span { display: block; padding: 8px 12px; font-size: 14px; border-right: 1px solid #b9b9b3; cursor: pointer; }
+.seg label:last-child span { border-right: 0; }
+.seg input:checked + span { background: var(--ink); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+.switches { display: grid; gap: 8px; }
+.sw { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; position: relative; }
+.sw input { position: absolute; opacity: 0; width: 38px; height: 22px; margin: 0; cursor: pointer; }
+.sw .track { width: 38px; height: 22px; background: #b9b9b3; border-radius: 11px; position: relative; flex: none; transition: background .2s; }
+.sw .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.sw input:checked + .track { background: var(--ink); }
+.sw input:checked + .track::after { transform: translateX(16px); }
+.sw input:focus-visible + .track { outline: 3px solid var(--focus); outline-offset: 2px; }
+.steps { counter-reset: s; }
+.steps .sw { padding-left: calc(var(--n) * 14px); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: #ecece9; }
+.foot .count { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: auto; font-variant-numeric: tabular-nums; }
+.restore { font: 500 14px/1 var(--sans); background: #fff; border: 1px solid #8f8f89; padding: 9px 16px; cursor: pointer; }
+.restore:hover { background: var(--ink); color: #fff; }
+
+.notes { display: grid; gap: 16px; position: sticky; top: 16px; }
+@media (max-width: 860px) { .notes { position: static; } }
+.card { background: var(--ink); color: #fff; padding: 20px 22px 22px; display: grid; gap: 12px; border: 2px solid var(--ink); }
+.card[data-tone="1"] { background: var(--pink); color: var(--ink); }
+.card[data-tone="2"] { background: var(--yellow); color: var(--ink); }
+.card[data-tone="3"] { background: var(--blue); }
+.card[data-tone="4"] { background: var(--orange); color: var(--ink); }
+.card[data-tone="5"] { background: var(--green); color: var(--ink); }
+.card .k { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .8; margin: 0; }
+.card h3 { font: 500 1.6rem/1.1 var(--serif); margin: 0; }
+.card p { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+.card cite { font: 500 12px/1.3 var(--mono); font-style: normal; opacity: .85; }
+.card.pop { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { from { transform: translateY(8px) rotate(-.6deg); opacity: .4; } to { transform: none; opacity: 1; } }
+.log { display: grid; gap: 6px; }
+.log h4 { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.log li { font-size: 14px; border-left: 4px solid var(--rule); padding: 2px 0 2px 10px; }
+.log li b { font-weight: 500; }
+.log .none { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="index.html" aria-label="Polygamy / Monogamy home"><span data-amb></span></a>
+  <ul>
+    <li><a class="page" href="index.html">The flip</a></li>
+    <li><a class="page" href="defaults.html" aria-current="page">Restore defaults</a></li>
+    <li><a class="page" href="smorgasbord.html">Smorgasbord</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">Relationship settings · version: default</p>
+    <h1>Restore defaults</h1>
+    <p>Every setting starts where most people assume it should. Change one and the book's research explains that choice. Nothing here is a recommendation, and the button at the bottom puts everything back.</p>
+  </header>
+
+  <div class="layout">
+    <section class="win" aria-label="Relationship settings">
+      <div class="titlebar">
+        <div id="mark" data-amb></div>
+        <div><h2>Relationship Settings</h2><small id="status">All settings at default</small></div>
+        <div class="pips" id="pips" aria-hidden="true"></div>
+      </div>
+      <form id="settings" onsubmit="return false"></form>
+      <div class="foot">
+        <span class="count" id="count">0 of 6 changed from default</span>
+        <button class="restore" id="restore" type="button">Restore Defaults</button>
+      </div>
+    </section>
+
+    <aside class="notes" aria-live="polite">
+      <div class="card" id="card"></div>
+      <div class="log"><h4>Changed from default</h4><ul id="log"></ul></div>
+    </aside>
+  </div>
+
+  <footer class="site-foot">
+    <p>Quotes and figures are from the book's research pages. Interviewees are named by first name only.</p>
+    <p>Sources: Kyle York, Journal of Social Philosophy (2023); Psychology Today (2022, 2023); Moors et al., Frontiers in Psychology (2021); Chantal Gautier, The Conversation (2023); Amy Gahran (2017); Stephanie Coontz via the Seattle Times (2004); Elisabeth Sheff via Psychology Today; FindLaw and ABA Journal.</p>
+  </footer>
+</div>
+
+<script>/* The hand-drawn ambigram. Drawn upright it reads "monogamy"; turned 180 degrees it reads "polygamy". */
+const AMB_PATHS = [
+"M974.163 97.8409C966.308 68.6837 947.768 72.6796 945.135 42.9302C944.708 43.8778 944.281 44.8214 943.841 45.7617C935.829 63.343 919.312 58.2583 906.427 72.4215C903.846 74.8453 899.695 80.7896 899.59 84.53C898.329 129.622 900.201 175.217 900.437 220.381C900.503 234.184 898.979 240.04 889.476 249.423C898.283 249.524 902.105 248.028 911.076 251.12C917.539 253.347 937.747 277.347 940.045 277.918C945.214 259.214 964.962 250.901 982.109 247.316C1034.52 236.357 1020.73 171.187 1017.93 133.052C1016.92 119.378 1016.7 91.9702 1024.17 80.4087L1024.61 79.7442C1013.4 71.4891 1009.5 60.4739 1003.9 47.9577C995.159 54.7983 991.711 58.1316 986.555 68.094C986.555 68.094 986.064 68.8067 988.564 73.8067C991.064 78.8067 995.106 82.1798 998.482 86.5986C994.64 107.807 992.965 115.045 992.801 136.375C992.597 163.124 1003.39 228.106 994.725 237.711C986.064 247.316 963.819 243.795 945.595 263.633C938.114 251.144 933.524 243.537 922.057 234.086L921.762 139.43C921.794 117.142 918.018 93.6959 932.88 75.1809C936.243 103.699 944.169 102.327 953.863 125.756C958.368 136.652 956.28 176.158 947.709 185.698C943.106 190.819 938.068 193.178 931.619 196.008C969.894 191.11 977.256 149.176 974.944 118.044C974.438 111.278 975.693 105.105 975.956 98.5619L974.163 97.8409Z",
+"M411.125 82.0499C411.414 111.281 410.717 147.602 411.243 176.738C395.748 159.171 378.779 139.258 363.175 122.236L363.179 91.9566C363.135 73.431 362.12 67.0514 348.186 52.749C346.002 50.5077 337.831 43.6625 335.104 42.5586C330.439 45.5387 312.367 59.0787 311.219 63.3563C313.764 62.3962 314.301 61.7507 316.345 59.9055C345.175 71.809 340.911 83.3213 340.952 110.288L341.106 156.337C341.548 197.772 342.931 248.506 340.598 289.42C363.563 282.489 385.705 264.666 399.509 245.291C401.678 242.246 407.845 234.976 408.264 231.481C407.868 231.619 395.392 247.952 392.945 250.36C384.505 258.612 374.582 265.195 363.698 269.763C364.344 238.005 363.758 206.991 363.683 175.257C363.659 165.172 362.988 151.251 363.374 141.661C370.797 150.054 379.275 160.991 386.4 169.735C391.804 176.365 408.389 194.49 411.473 200.79C411.535 210.752 410.705 251.437 412.555 258.436C414.005 263.779 416.837 268.645 420.764 272.547C423.776 275.569 425.745 276.822 429.602 278.605C435.315 265.663 438.619 261.28 447.366 250.39C445.128 252.405 435.675 257.506 432.353 257.19C427.34 256.712 426.103 249.549 426.064 245.291C425.938 231.29 426.066 217.222 426.068 203.192L425.877 124.98L425.842 83.8505C425.839 78.0101 425.564 71.3069 427.064 64.8069C428.306 59.4281 433.748 57.551 437.748 55.551L435.564 54.8069C425.415 51.708 426.319 49.6922 418.484 42.1423C415.106 48.7439 412.543 54.0551 406.057 57.5519C405.452 57.8783 401.138 60.7697 400.777 61.1637C404.564 61.1637 405.433 62.391 406.057 62.9708C411.993 68.4882 411.064 75.8108 411.125 82.0499Z",
+"M759.902 45.9082C764.184 45.769 767.875 45.4919 772.196 46.318C789.337 49.5981 801.841 64.7962 818.503 67.9299C825.536 69.2531 831.421 65.273 836.53 60.9685C843.196 55.3578 850.065 49.8699 856.955 44.4497C856.029 46.8026 855.129 49.164 854.249 51.5346C852.088 57.4388 853.008 81.355 853.014 88.8858C853.034 137.547 853.717 186.232 853.861 234.894C853.901 248.728 865.802 257.042 877.564 261.307C879.564 259.807 880.064 259.307 882.064 257.307L883.178 258.357C878.489 264.081 865.604 273.626 859.227 278.901C853.999 274.305 848.213 270.302 843.288 265.367C839.308 261.379 835.394 256.79 833.502 251.409C828.977 238.522 830.784 189.931 830.744 173.932C821.386 173.908 812.027 173.978 802.669 174.142L802.636 191.954C802.642 202.204 802.36 214.052 802.603 223.918C803.411 256.359 782.064 273.807 762.564 279.307C756.064 281.14 753.064 280.831 743.936 280.831C750.564 278.807 756.156 275.347 759.564 273.807C769.564 267.307 783.498 257.009 786.079 242.91C788.765 228.263 788.214 208.94 788.358 193.669L788.825 103.178C797.546 95.1642 805.391 88.6033 814.52 81.0377L816.064 79.8067C813.589 80.7083 811.968 80.8001 809.407 80.7607C793.067 80.5072 791.36 75.6012 781.029 65.2099C775.979 60.1259 767.224 52.6871 759.659 53.2046C752.481 53.6964 744.6 59.091 741.841 65.8403C740.219 69.8139 739.668 76.204 736.988 79.2845C736.2 76.3373 739.142 67.35 740.351 64.2348C743.339 56.5707 752.612 49.1916 759.902 45.9082ZM803.043 93.2678L802.839 162.56C803.811 163.352 803.292 163.224 804.356 163.354L830.639 163.18L830.009 89.0322C829.982 85.8237 830.564 75.3067 829.564 73.3067C828.564 71.3067 828.918 71.9369 828.918 71.9369C820.177 78.901 811.548 86.0121 803.043 93.2678Z",
+"M26.4598 38.71C26.8027 39.0527 27.6019 39.886 27.9881 40.1632C55.9323 60.2141 90.8616 63.4286 118.105 40.7069C100.332 64.5082 72.4066 82.1518 43.1797 66.318C34.0045 61.3469 29.7403 56.7581 22.8399 49.2417C19.4308 54.0965 15.1968 61.3601 15.5744 67.5217C16.3329 79.923 33.106 77.5662 40.1069 84.6255C45.6451 90.2099 44.6187 98.9825 44.6351 106.408C70.3779 81.1858 87.4281 117.39 113.176 98.2844C117.303 101.867 124.064 113.659 129.978 111.355C131.729 110.673 131.564 110.807 134.037 108.772C134.538 112.377 130.73 121.818 130.557 126.022C129.366 155.078 132.732 184.485 131.429 213.657C130.337 238.094 124.82 246.036 108.002 261.704C125.009 260.13 141.645 276.857 155.361 257.755C158.296 253.666 158.086 249.985 158.582 245.083L158.997 244.888C160.631 255.103 158.755 258.502 154.999 268.28C145.427 293.104 117.719 272.913 99.0222 281.372C88.3607 286.195 91.1689 289.263 87.3342 297.799C88.0297 278.42 91.8592 271.557 105.926 260.838C112.942 253.992 113.41 236.444 113.132 227.727C112.028 193.079 112.922 158.539 112.474 123.983C108.652 120.232 106.647 116.525 101.313 118.43C101.313 118.43 96.3617 120.248 93.082 121.023C74.6637 125.379 63.094 103.973 45.4875 111.884C43.2467 112.891 44.5169 138.878 44.5339 142.86L44.6581 205.165C44.6955 237.402 50.6068 267.083 16.8334 284.242C23.7488 267.315 21.1679 255.472 20.9951 237.925L20.9012 183.277L20.9912 126.043C21.0076 118.177 21.3228 107.757 20.7134 100.302C20.4553 90.5559 8.17798 95.2872 3.26254 88.7606C-9.69801 71.5519 19.6843 46.1915 26.4598 38.71Z",
+"M251.473 45.6201C259.224 55.49 267.092 64.3696 277.372 71.7572C284.764 77.0677 293.043 75.0754 301.575 75.3847C300.415 76.3027 295.416 80.1968 294.957 81.1063C287.9 95.0732 290.495 119.216 290.675 134.211C290.835 158.939 291.131 183.666 291.563 208.391C291.733 225.649 295.41 244.49 280.304 255.881C264.705 267.643 255.172 261.362 246.082 280.778C245.792 278.49 245.048 272.36 244.267 270.523C235.938 250.92 222.683 250.741 217.213 226.893L216.683 226.085L215.931 227.437L215.094 226.566C216.434 215.157 216.145 204.443 216.073 192.98C215.885 163.04 225.641 135.035 258.379 128.413C254.437 130.668 246.181 135.087 243.357 138.908C235.366 149.164 232.182 186.399 236.961 198.107C245.546 219.139 255.29 223.468 257.742 249.727C267.51 235.401 269.836 226.808 269.476 209.514C269.267 199.491 269.442 188.796 269.391 178.713L269.008 90.4298C259.378 83.9937 250.937 71.0421 245.596 60.8071L244.355 58.8417C248.029 54.0493 249.569 51.3726 251.473 45.6201Z",
+"M613.364 279.817C615.406 276.905 620.299 271.602 620.64 268.976C621.763 260.164 621.323 247.489 621.304 238.673L620.746 130.244C620.752 125.027 620.036 100.826 621.337 97.2001C630.551 72.5517 653.103 52.414 678.801 46.4383C688.81 44.1116 698.241 50.836 706.187 55.807C732.614 72.3317 737.282 109.32 719.064 134.307C717.462 136.492 713.564 141.807 707.064 145.807L712.064 137.807C725.564 119.307 720.524 86.5928 695.463 69.353C675.143 55.3763 641.032 50.3612 639.949 84.0146C639.482 100.294 639.614 116.106 639.568 132.13L639.167 210.577C639.16 226.172 639.673 244.897 639.075 260.071C630.13 268.199 622.703 272.676 613.364 279.817Z",
+"M1141.58 93.1438C1142.08 95.9183 1129.36 112.553 1127.92 118.075C1124.52 130.485 1124.46 143.593 1123.89 156.365C1123.16 172.558 1122.79 188.528 1130.32 203.412C1135 212.666 1145.15 219.376 1149.39 228.18L1149.77 228.962C1134.18 225.866 1127.06 229.026 1113.28 235.926C1095.01 245.078 1088.01 259.743 1078.52 276.525C1074.89 233.041 1038.57 222.86 1054.09 192.353C1064.22 172.44 1091.56 160.807 1103.06 160.307C1093.56 165.307 1082.06 170.307 1071.56 182.807C1053.85 203.901 1064.48 235.464 1091.95 250.341C1095.81 244.85 1099.44 241.551 1104.66 237.334C1103.88 200.625 1104.03 159.061 1104.56 121.307C1104.61 118.209 1103.56 108.807 1095.06 104.807C1097.06 103.307 1102.07 103.092 1106.06 102.807C1120.06 101.807 1130.94 103.211 1141.58 93.1438Z",
+"M165.879 244.38C188.626 212.032 151.434 127.183 182.865 91.7773C193.028 80.3307 202.255 77.3777 216.564 75.8069L215.064 77.8069C205.578 80.1164 203.092 81.5729 196.422 85.9913C163.856 107.565 197.675 158.55 197.736 186.011C197.785 208.25 196.322 215.614 192.142 237.441C194.551 240.487 202.378 254.832 203.025 255.385L204.769 255.942C201.443 264.419 193.554 270.169 187.112 276.301C181.812 264.073 176.931 252.263 165.879 244.38Z",
+"M517.569 67.4901C520.293 65.1261 525.09 61.0501 526.575 57.9966C529.373 52.2388 526.666 43.4886 536.552 45.2294C595.776 55.6581 602.409 142.724 597.904 189.534C596.072 208.581 588.564 240.55 576.564 253.807C579.564 245.307 580.564 244.807 583.064 237.307C587.193 224.92 588.217 218.388 589.971 207.898C596.407 169.465 580.645 103.092 549.238 78.1723C542.086 72.4973 532.772 70.4189 523.883 69.8056C522.146 68.8298 521.106 69.6546 518.263 68.9946L517.569 67.4901Z",
+"M93.2059 123.704C96.2217 121.812 97.4872 120.973 100.968 120.255C92.4126 136.802 93.6683 147.68 93.6794 165.743C93.6663 180.415 93.9244 195.086 94.4531 209.749C94.8754 220.315 96.5612 235.571 91.5155 245.038C86.9045 253.69 69.0951 266.943 60.6284 271.874C62.3701 269.642 71.1552 258.307 75.5645 247.307C79.9737 236.307 68.3937 180.428 77.4238 143.65C79.2995 136.01 82.5645 132.307 93.2059 123.704Z",
+"M1166.7 78.7973C1166.34 60.0328 1158.06 26.8068 1172.06 6.80682C1173.76 4.3883 1177.42 0 1177.42 0C1165.37 6.60158 1152.21 13.5144 1148.52 27.7341C1144.95 41.4862 1144.51 55.8977 1144.81 70.0924C1145.02 80.4738 1147.69 91.5356 1144.91 101.529C1143.02 108.339 1137.55 112.588 1133.06 117.807C1151.34 108.353 1167.13 101.729 1166.7 78.7973Z",
+"M707.297 174.416C713.549 169.276 720.13 164.554 727.006 160.281C726.034 161.2 721.174 165.766 720.845 166.619C715.151 181.577 714.436 203.149 714.042 218.923C713.726 231.55 713.542 243.46 718.415 254.387C709.53 265.455 710.788 273.601 704.064 284.807C699.564 292.307 693.064 298.807 686.064 302.807C679.064 306.807 665.328 307.814 658.064 304.307C646.609 298.776 638.064 284.807 638.064 284.807C648.564 294.307 658.564 304.307 672.064 302.807C687.988 301.038 699.508 285.743 701.064 272.807C702.343 262.181 702.732 253.889 695.429 245.733C703.133 228.203 701.314 203.95 699.876 184.754C701.248 181.523 703.704 178.295 705.74 175.376L706.056 174.627L707.297 174.416Z",
+"M483.698 194.369C483.54 192.167 483.374 187.353 482.972 185.522C477.076 198.687 479.112 218.038 483.936 231.282C489.039 245.293 503.93 263.194 517.602 269.574C526.644 273.794 531.252 271.939 540.524 277.974C542.984 275.104 547.341 270.075 550.65 268.215C558.522 263.791 567.362 260.532 573.564 251.807C577.399 246.413 579.064 242.307 579.607 236.311C577.064 241.807 574.531 244.671 571.311 248.92C552.99 273.083 512.774 251.438 497.876 233.856C488.641 222.956 484.706 208.428 483.698 194.369Z",
+"M553.551 133.432L554.424 134.7C549.235 141.67 543.869 150.539 536.667 155.533C521.414 166.111 471.082 156.1 448.572 162.307C444.656 163.387 439.889 165.924 437.973 169.661C436.557 172.422 436.766 175.465 437.791 178.303C438.216 179.482 438.514 180.333 438.589 181.58L437.802 181.533C435.185 178.625 436.042 168.695 438.404 166.299C447.203 157.373 463.212 160.131 474.104 154.351C481.382 150.476 484.862 145.863 493.213 144.29C511.565 140.834 540.916 150.734 553.551 133.432Z",
+"M1085.68 60.5871C1086.54 53.9362 1093.33 42.2132 1092.39 35.8198C1086.44 48.5883 1074.95 42.7235 1064.33 47.8252C1056.9 51.3916 1055.11 56.0883 1056.56 63.8069C1058.71 54.373 1066.18 51.2314 1074.77 49.3362C1067.56 67.5307 1072.77 71.2088 1070.5 88.442C1069.71 97.7248 1069.35 100.952 1065.06 107.307C1063.76 109.244 1061.27 111.93 1061.27 111.93C1088.93 96.5553 1082.18 87.7407 1085.68 60.5871Z",
+"M699.475 181.607C689.841 182.759 679.681 182.137 670.086 182.257C662.711 182.35 656.117 180.573 650.023 185.62C646.168 188.813 646.542 192.286 646.023 196.821L645.544 196.231C644.743 144.577 692.258 184.9 713.74 159.378C714.587 158.372 715.802 153.432 716.202 151.852C718.002 158.299 710.85 169.181 707.297 174.416L706.056 174.627L705.741 175.376C703.488 177.214 701.472 179.481 699.475 181.607Z",
+"M517.569 67.49L518.263 68.9944C521.106 69.6544 522.145 68.8296 523.882 69.8054L523.486 69.8173C517.008 70.0963 513.797 71.3269 508.075 74.6727C485.771 87.7157 497.105 118.314 492.513 136.932L492.313 137.731C488.216 142.281 474.881 151.677 469.474 154.772C488.956 133.346 471.039 113.621 487.123 91.1494C495.383 79.6103 505.802 74.4219 517.569 67.49Z",
+"M1086.62 93.6718C1101.43 83.3052 1117.77 89.8123 1132.56 87.986C1134.5 87.7468 1138.56 86.3069 1140.06 84.8069C1141.56 83.3069 1142.56 82.8069 1143.99 80.3069C1144.07 80.7035 1142.72 86.772 1140.56 90.3068C1133.56 101.807 1108.31 98.1937 1092.86 102.23C1083.65 104.634 1080.79 106.09 1073.06 111.307C1076.56 103.807 1078.05 99.6659 1086.62 93.6718Z",
+"M244.355 58.8416L245.596 60.807C239.927 67.0623 229.064 73.8068 223.064 76.3068C220.347 77.4389 215.564 77.8068 213.064 78.3068L209.564 76.8068C210.708 76.4131 219.113 75.442 222.064 74.3068C228.564 71.8068 234.35 68.5982 244.355 58.8416Z",
+"M986.555 68.0942L988.23 69.0425C983.015 78.6773 978.523 87.7821 975.955 98.5621L974.163 97.8411C976.487 87.2975 981.557 77.578 986.555 68.0942Z",
+"M203.025 255.385C208.67 245.064 211.487 237.624 215.094 226.566L215.931 227.437L216.683 226.085L217.213 226.893C214.046 237.517 209.935 246.182 204.769 255.942L203.025 255.385Z",
+"M553.551 133.432C555.704 130.56 561.003 122.007 562.732 120.325C560.777 126.084 557.877 129.746 554.424 134.7L553.551 133.432Z",
+"M93.082 121.023L101.313 118.43L100.968 120.255C97.4874 120.973 96.2219 121.812 93.2062 123.703L93.082 121.023Z"
+];
+function ambInto(el){
+  el.innerHTML = '<svg viewBox="0 0 1178 307" fill="currentColor" aria-hidden="true" focusable="false">' +
+    AMB_PATHS.map(d => '<path d="' + d + '"/>').join('') + '</svg>';
+}
+document.querySelectorAll('[data-amb]').forEach(ambInto);
+</script>
+<script>
+const SETTINGS = [
+  { id: "excl", label: "Exclusivity", help: "Who else is part of the picture.", type: "seg", def: "excl",
+    opts: [["excl", "Only each other"], ["open", "Open"], ["poly", "Loving others too"]],
+    notes: {
+      excl: { t: "Philosopher Kyle York gives four reasons exclusivity can be worth choosing: practicality, intimacy, specialness and jealousy. He argues it is a reasonable choice, not the only right one: “Either option is permissible.”", s: "Kyle York, Journal of Social Philosophy, 2023" },
+      open: { t: "Open relationships usually start with a couple. The two stay emotionally committed to each other and agree that either one can have sex with other people. The outside relationships are generally not meant to become romantic.", s: "Psychology Today, 2022" },
+      poly: { t: "Polyamory means having more than one loving relationship at a time, with everyone's knowledge. In a 2021 study of about 3,400 single American adults, 10.7 percent had been polyamorous at some point, and another 16.8 percent said they would like to be.", s: "Moors et al., Frontiers in Psychology, 2021" }
+    } },
+  { id: "rules", label: "Rules", help: "How the agreement gets made.", type: "seg", def: "assumed",
+    opts: [["assumed", "Assumed"], ["talked", "Talked through"]],
+    notes: {
+      assumed: { t: "Couples define the rules differently. For some, flirting or a close emotional friendship counts as a betrayal. For others, only sex does. Many couples never discuss their rules at all and assume they agree.", s: "Monogamy side, “Monogamy, defined”" },
+      talked: { t: "The sex therapist Chantal Gautier puts the emphasis on consent that keeps being checked: everyone knows what is happening, everyone chose it, and anyone can ask to change the terms later.", s: "Chantal Gautier, The Conversation, 2023" }
+    } },
+  { id: "cheat", label: "What counts as cheating", help: "Switch off what would not.", type: "multi", def: ["sex", "flirt", "emo"],
+    opts: [["sex", "Sex with someone else"], ["flirt", "Flirting"], ["emo", "A close emotional friendship"]],
+    notes: {
+      sex: { t: "What makes a relationship monogamous is an agreement more than a behaviour. About 20 percent of American men and 13 percent of American women say they have cheated while married. The figure is used both to argue monogamy goes against human nature and to argue people value it deeply.", s: "BBC Science Focus, 2026; Conley et al., 2013" },
+      flirt: { t: "For some couples, flirting counts as betrayal. For others, only sex does. Partners can agree not to have sex or romance with others, York argues, but one can't forbid the other from talking to people.", s: "Monogamy side; Kyle York, 2023" },
+      emo: { t: "For some couples, a close emotional friendship counts as betrayal. For others, only sex does. Some talk their rules through in detail. Many assume.", s: "Monogamy side, “Monogamy, defined”" }
+    } },
+  { id: "home", label: "Living arrangement", help: "Where everyone sleeps.", type: "seg", def: "one",
+    opts: [["one", "One home"], ["apart", "Separate homes"], ["many", "Shared household"]],
+    notes: {
+      one: { t: "Social monogamy describes two people who live as a pair, share a home, and raise children together. Researchers split monogamy into parts, and a relationship can meet one without meeting the others.", s: "Monogamy side, “Monogamy, defined”" },
+      apart: { t: "Someone might have a partner they love but will never live with. Amy Gahran's point is not that everyone should live this way. It is that people should choose the steps that matter to them instead of assuming them.", s: "Amy Gahran via Psychology Today, 2023" },
+      many: { t: "Some polyamorous people form a triad of three people or a quad of four, all involved with one another. A group that agrees not to take on new partners practises polyfidelity.", s: "Psychology Today, 2022" }
+    } },
+  { id: "steps", label: "Milestones", help: "The steps up the relationship escalator. Switch off any you'd skip.", type: "multi", def: ["excl", "love", "live", "marry", "kids"], stepped: true,
+    opts: [["excl", "Become exclusive"], ["love", "Say “I love you”"], ["live", "Move in together"], ["marry", "Marry"], ["kids", "Have children"]],
+    notes: {
+      excl: { t: "Amy Gahran calls the default sequence the relationship escalator: a couple dates, becomes exclusive, says “I love you,” moves in, marries and has children. Society carries couples up with approval, and a relationship tends to be taken seriously only if it is headed for the top.", s: "Amy Gahran, 2017, via Psychology Today" },
+      love: { t: "On the Multiamory podcast, hosts have described non-monogamous people who want the traditional milestones and feel judged within their own communities for wanting them. Not everyone wants off the escalator.", s: "Multiamory, episode 493" },
+      live: { t: "Someone might have a partner they love but will never live with, or two partners at very different stages. The escalator assumes one speed and one order.", s: "Amy Gahran via Psychology Today, 2023" },
+      marry: { t: "For most of recorded history marriage had little to do with love. The idea of marrying for love grew out of the Enlightenment in the 1700s and became the common expectation only about a century ago.", s: "Stephanie Coontz via the Seattle Times, 2004" },
+      kids: { t: "The sociologist Elisabeth Sheff followed polyamorous families for many years and found children could benefit from more adults around. Abuse and neglect occur in every kind of family, and the research does not show they are more common in polyamorous ones.", s: "Elisabeth Sheff via Psychology Today" }
+    } },
+  { id: "law", label: "Legal recognition", help: "Who the law counts as your partners.", type: "seg", def: "one",
+    opts: [["one", "One spouse"], ["dom", "Several domestic partners"]],
+    notes: {
+      one: { t: "In every U.S. state a marriage is between two people. The 2022 Respect for Marriage Act includes an amendment ruling out recognition of polygamous marriages or partnerships of more than two people.", s: "ABA Journal" },
+      dom: { t: "In June 2020 Somerville, Massachusetts became the first U.S. city to recognise relationships of more than two adults, granting a smaller set of rights such as hospital visits. Alan Hawkins warns it risks trivialising marriage. Advocates say they are not asking for plural marriage.", s: "FindLaw; ABA Journal" }
+    } }
+];
+
+const $ = id => document.getElementById(id);
+const state = {};
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+SETTINGS.forEach(s => { state[s.id] = s.type === "seg" ? s.def : new Set(s.def); });
+
+/* ---- build the controls ---- */
+$("settings").innerHTML = SETTINGS.map(s => {
+  let ctl;
+  if (s.type === "seg") {
+    ctl = `<fieldset><legend class="name" style="float:left;width:0;height:0;overflow:hidden">${esc(s.label)}</legend><div class="seg">` +
+      s.opts.map(([v, t]) => `<label><input type="radio" name="${s.id}" value="${v}"${v === s.def ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") + `</div></fieldset>`;
+  } else {
+    ctl = `<fieldset><legend class="name" style="float:left;width:0;height:0;overflow:hidden">${esc(s.label)}</legend><div class="switches${s.stepped ? " steps" : ""}">` +
+      s.opts.map(([v, t], i) => `<label class="sw" style="--n:${i}"><input type="checkbox" name="${s.id}" value="${v}" checked><span class="track"></span><span>${esc(t)}</span></label>`).join("") + `</div></fieldset>`;
+  }
+  return `<div class="row" id="row-${s.id}"><div><span class="name">${esc(s.label)}<i class="dot"></i></span><p class="help">${esc(s.help)}</p></div>${ctl}</div>`;
+}).join("");
+$("pips").innerHTML = SETTINGS.map(() => '<span class="pip"></span>').join("");
+
+/* ---- the mark turns as settings change ---- */
+const mark = $("mark"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ang = 0, vel = 0, tgt = 0, raf = 0, last = 0;
+function paintMark() { mark.style.transform = `rotate(${ang}deg)`; }
+function tick(now) {
+  const dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
+  vel += (110 * (tgt - ang) - 13 * vel) * dt; ang += vel * dt; paintMark();
+  if (Math.abs(tgt - ang) > .05 || Math.abs(vel) > .05) raf = requestAnimationFrame(tick); else { ang = tgt; vel = 0; paintMark(); raf = 0; }
+}
+function turnTo(a) { tgt = a; if (reduce) { ang = a; paintMark(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+/* ---- state helpers ---- */
+const isChanged = s => s.type === "seg" ? state[s.id] !== s.def : (s.def.length !== state[s.id].size || s.def.some(v => !state[s.id].has(v)));
+let latest = null, order = [];       // order: setting ids by most recent change
+
+function noteFor(s, key) { return s.notes[key]; }
+function showCard(s, key, tone) {
+  const n = noteFor(s, key), card = $("card");
+  const label = s.opts.find(o => o[0] === key)[1];
+  card.dataset.tone = tone;
+  card.innerHTML = `<p class="k">${esc(s.label)} · ${esc(label)}</p><h3>${esc(label)}</h3><p>${esc(n.t)}</p><cite>${esc(n.s)}</cite>`;
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+}
+function showIntro() {
+  const card = $("card"); card.dataset.tone = "0";
+  card.innerHTML = `<p class="k">Notes from the book</p><h3>Everything is at its default.</h3><p>Defaults are where most people start, not a verdict. Change any setting and this panel shows what the book says about that choice, with its source.</p><cite>Polygamy / Monogamy</cite>`;
+}
+function refresh() {
+  const changed = SETTINGS.filter(isChanged);
+  SETTINGS.forEach((s, i) => {
+    $("row-" + s.id).classList.toggle("changed", isChanged(s));
+    $("pips").children[i].classList.toggle("on", isChanged(s));
+  });
+  const n = changed.length;
+  $("count").textContent = `${n} of ${SETTINGS.length} changed from default`;
+  $("status").textContent = n ? `${n} setting${n > 1 ? "s" : ""} changed` : "All settings at default";
+  document.querySelector(".eyebrow").textContent = `Relationship settings · version: ${n ? "custom" : "default"}`;
+  turnTo(180 * n / SETTINGS.length);
+  const ids = order.filter(id => changed.some(c => c.id === id));
+  $("log").innerHTML = ids.length
+    ? ids.slice().reverse().map(id => { const s = SETTINGS.find(x => x.id === id);
+        const val = s.type === "seg" ? s.opts.find(o => o[0] === state[id])[1]
+          : "off: " + (s.opts.filter(o => !state[id].has(o[0])).map(o => o[1]).join(", ") || "none") + (s.opts.every(o => state[id].has(o[0])) ? "" : "");
+        return `<li style="border-left-color:var(--${["pink","orange","yellow","blue","green"][SETTINGS.indexOf(s) % 5]})"><b>${esc(s.label)}:</b> ${esc(val)}</li>`; }).join("")
+    : '<li class="none" style="border-left-color:transparent">Nothing yet.</li>';
+}
+
+$("settings").addEventListener("change", e => {
+  const el = e.target, s = SETTINGS.find(x => x.id === el.name); if (!s) return;
+  let key;
+  if (s.type === "seg") { state[s.id] = el.value; key = el.value; }
+  else { el.checked ? state[s.id].add(el.value) : state[s.id].delete(el.value); key = el.value; }
+  order = order.filter(id => id !== s.id).concat(s.id);
+  showCard(s, key, (SETTINGS.indexOf(s) % 5) + 1);
+  refresh();
+});
+
+$("restore").addEventListener("click", () => {
+  SETTINGS.forEach(s => {
+    state[s.id] = s.type === "seg" ? s.def : new Set(s.def);
+    document.querySelectorAll(`[name="${s.id}"]`).forEach(inp => { inp.checked = s.type === "seg" ? inp.value === s.def : true; });
+  });
+  order = []; refresh();
+  const card = $("card"); card.dataset.tone = "0";
+  card.innerHTML = `<p class="k">Defaults restored</p><h3>Back where you started.</h3><p>The defaults are a starting point. They are not an argument, and neither is any other setting.</p><cite>Polygamy / Monogamy</cite>`;
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+});
+
+showIntro();
+refresh();
+
+/* Opening state: a few example changes would hide the defaults, so the page opens untouched. */
+</script>
+</body>
+</html>

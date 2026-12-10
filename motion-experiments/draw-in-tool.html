@@ -1,0 +1,212 @@
+<title>Draw-In Loader Tool</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: controls above, two 16:10 stages (monogamy, polygamy) filled with the heart tile, driven by the same settings */
+:root{--bg:#f4f4f2;--fg:#161616;--mute:#6b6b68;--line:#d9d9d4;--panel:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#f1f1ee;--mute:#9a9a95;--line:#34342f;--panel:#222220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#f1f1ee;--mute:#9a9a95;--line:#34342f;--panel:#222220;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+h1{font:600 20px/1.2 system-ui,sans-serif;margin:0 0 16px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+figure{margin:0;min-width:0}
+figcaption{margin-top:6px;color:var(--mute);font-size:13px}
+.stg{aspect-ratio:16/10;border:1px solid var(--line);overflow:hidden;background:#fff}
+.stg canvas{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.bar input[type=range]{flex:1 1 220px;min-width:0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px 22px;margin-top:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+label{display:grid;gap:4px;min-width:0;font-size:13px;color:var(--mute)}
+label span{display:flex;justify-content:space-between;color:var(--fg)}
+output{font-variant-numeric:tabular-nums;color:var(--mute)}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--fg)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.modes button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+<h1>Draw-In Loader Tool</h1>
+<div class="modes" id="modes" role="group" aria-label="Style">
+ <button type="button" data-m="draw" aria-pressed="true">Drawn in</button>
+ <button type="button" data-m="bars" aria-pressed="false">Bars</button>
+ <button type="button" data-m="scan" aria-pressed="false">Scanlines</button>
+ <button type="button" data-m="flick" aria-pressed="false">Flicker blocks</button>
+</div>
+<div class="stages">
+ <figure><div class="stg"><canvas id="cM"></canvas></div><figcaption>Monogamy: black outline draws in, fills black</figcaption></figure>
+ <figure><div class="stg"><canvas id="cP"></canvas></div><figcaption>Polygamy: coloured outline draws in, fills black</figcaption></figure>
+</div>
+<div class="bar">
+ <button id="play" type="button">Replay</button>
+ <label class="chk"><input id="loop" type="checkbox"> Loop</label>
+ <label class="chk"><input id="settle" type="checkbox" checked> Settle to solid (Bars, Flicker)</label>
+ <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline">
+</div>
+<div class="ctl">
+ <label><span>Speed <output id="o_speed"></output></span><input id="speed" type="range" min="0.2" max="3" step="0.05" value="1"></label>
+ <label>Direction<select id="dir">
+  <option value="ltr">Left to right</option><option value="rtl">Right to left</option><option value="ttb">Top to bottom</option><option value="btt">Bottom to top</option><option value="diag">Diagonal</option><option value="out" selected>Centre out</option><option value="in">Edges in</option><option value="rand">Scattered</option></select></label>
+ <label><span>Dither <output id="o_dither"></output></span><input id="dither" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+ <label><span>Stagger <output id="o_stagger"></output></span><input id="stagger" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+ <label><span>Steps (0 = smooth) <output id="o_steps"></output></span><input id="steps" type="range" min="0" max="24" step="1" value="0"></label>
+ <label><span>Stroke weight (Drawn in) <output id="o_sw"></output></span><input id="sw" type="range" min="0.5" max="10" step="0.1" value="2.5"></label>
+ <label><span>Cell size (Bars, Scanlines, Flicker) <output id="o_cell"></output></span><input id="cell" type="range" min="6" max="40" step="1" value="18"></label>
+ <label><span>Tile size <output id="o_size"></output></span><input id="size" type="range" min="0.5" max="2.2" step="0.05" value="1"></label>
+ <label><span>Colour flicker, Hz (polygamy) <output id="o_flick"></output></span><input id="flick" type="range" min="0" max="30" step="1" value="10"></label>
+ <label>Polygamy background<select id="pbg">
+  <option value="#ffffff" selected>White</option><option value="#f87a9c">Pink</option><option value="#acd96f">Lime</option><option value="#ebcb41">Gold</option><option value="#b4dbe2">Ice</option></select></label>
+</div>
+<script>
+(function(){
+var PATHS=["M76.245 31.0908C71.305 31.0908 67.08 32.5208 63.57 35.3808C60.19 38.1108 58.5 42.0758 58.5 47.2758C58.5 52.7358 60.385 57.8058 64.155 62.4858C68.055 67.0358 72.865 70.9358 78.585 74.1858L76.44 71.4558C71.37 71.3258 67.275 72.6258 64.155 75.3558C61.165 78.2158 59.475 82.0508 59.085 86.8608L59.085 89.5908L59.085 141.266C59.085 146.466 57.85 150.431 55.38 153.161C52.91 156.021 49.465 157.451 45.045 157.451C39.845 157.451 35.555 155.631 32.175 151.991C28.925 148.351 27.04 143.736 26.52 138.146L8.38501 138.146C9.42501 143.606 11.7 148.416 15.21 152.576C18.72 156.736 23.075 159.986 28.275 162.326C33.605 164.666 39.39 165.836 45.63 165.836C53.82 165.836 60.645 163.626 66.105 159.206C71.565 154.786 74.295 148.611 74.295 140.681L74.295 91.1508C74.295 88.5508 74.88 86.5358 76.05 85.1058C77.22 83.8058 78.91 83.1558 81.12 83.1558C83.46 83.1558 85.475 84.0008 87.165 85.6908C88.985 87.3808 90.22 89.8508 90.87 93.1008L97.305 93.1008C96.655 88.1608 95.29 84.0658 93.21 80.8158C91.13 77.5658 88.335 74.8358 84.825 72.6258C80.535 70.0258 77.025 66.8408 74.295 63.0708C71.695 59.3008 70.395 55.5308 70.395 51.7608C70.395 48.9008 71.305 46.5608 73.125 44.7408C74.945 42.7908 77.545 41.8158 80.925 41.8158C83.005 41.8158 84.955 42.2058 86.775 42.9858C88.595 43.7658 90.22 45.0008 91.65 46.6908L97.89 46.6908C95.94 41.6208 93.015 37.7858 89.115 35.1858C85.345 32.4558 81.055 31.0908 76.245 31.0908ZM32.955 71.0658C25.675 71.0658 19.63 73.2758 14.82 77.6958C10.14 82.1158 7.80002 87.7058 7.80002 94.4658C7.80002 101.616 10.14 107.141 14.82 111.041C19.5 114.941 26.455 117.671 35.685 119.231L59.475 123.521L59.475 115.916L40.56 112.211C35.1 111.301 30.94 109.546 28.08 106.946C25.22 104.346 23.79 100.836 23.79 96.4158C23.79 92.3858 25.22 89.0708 28.08 86.4708C31.07 83.8708 34.71 82.5708 39 82.5708C43.42 82.5708 47.58 83.8708 51.48 86.4708C55.38 89.0708 58.175 92.2558 59.865 96.0258L63.57 93.6858C60.58 86.2758 56.355 80.6208 50.895 76.7208C45.435 72.9508 39.455 71.0658 32.955 71.0658Z", "M116.154 30.685C121.094 30.685 125.319 32.115 128.829 34.975C132.209 37.705 133.899 41.67 133.899 46.87C133.899 52.33 132.014 57.4 128.244 62.08C124.344 66.63 119.534 70.53 113.814 73.78L115.959 71.05C121.029 70.92 125.124 72.22 128.244 74.95C131.234 77.81 132.924 81.645 133.314 86.455L133.314 89.185L133.314 140.86C133.314 146.06 134.549 150.025 137.019 152.755C139.489 155.615 142.934 157.045 147.354 157.045C152.554 157.045 156.844 155.225 160.224 151.585C163.474 147.945 165.359 143.33 165.879 137.74L184.014 137.74C182.974 143.2 180.699 148.01 177.189 152.17C173.679 156.33 169.324 159.58 164.124 161.92C158.794 164.26 153.009 165.43 146.769 165.43C138.579 165.43 131.754 163.22 126.294 158.8C120.834 154.38 118.104 148.205 118.104 140.275L118.104 90.745C118.104 88.145 117.519 86.13 116.349 84.7C115.179 83.4 113.489 82.75 111.279 82.75C108.939 82.75 106.924 83.595 105.234 85.285C103.414 86.975 102.179 89.445 101.529 92.695L95.0944 92.695C95.7444 87.755 97.1094 83.66 99.1894 80.41C101.269 77.16 104.064 74.43 107.574 72.22C111.864 69.62 115.374 66.435 118.104 62.665C120.704 58.895 122.004 55.125 122.004 51.355C122.004 48.495 121.094 46.155 119.274 44.335C117.454 42.385 114.854 41.41 111.474 41.41C109.394 41.41 107.444 41.8 105.624 42.58C103.804 43.36 102.179 44.595 100.749 46.285L94.5094 46.285C96.4594 41.215 99.3844 37.38 103.284 34.78C107.054 32.05 111.344 30.685 116.154 30.685ZM159.444 70.66C166.724 70.66 172.769 72.87 177.579 77.29C182.259 81.71 184.599 87.3 184.599 94.06C184.599 101.21 182.259 106.735 177.579 110.635C172.899 114.535 165.944 117.265 156.714 118.825L132.924 123.115L132.924 115.51L151.839 111.805C157.299 110.895 161.459 109.14 164.319 106.54C167.179 103.94 168.609 100.43 168.609 96.01C168.609 91.98 167.179 88.665 164.319 86.065C161.329 83.465 157.689 82.165 153.399 82.165C148.979 82.165 144.819 83.465 140.919 86.065C137.019 88.665 134.224 91.85 132.534 95.62L128.829 93.28C131.819 85.87 136.044 80.215 141.504 76.315C146.964 72.545 152.944 70.66 159.444 70.66Z"], VW=1600, VH=1000, GW=179, GH=138, OX=7, OY=29;
+var COLS=["#f87a9c","#acd96f","#ebcb41","#b4dbe2"];
+function $(i){return document.getElementById(i)}
+function hash(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function mix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);function ch(sh){var x=(A>>sh)&255,y=(B>>sh)&255;return Math.round(x+(y-x)*t)}return "rgb("+ch(16)+","+ch(8)+","+ch(0)+")"}
+var S={mode:"draw",dir:"out",pbg:"#ffffff"}; ["speed","dither","stagger","steps","sw","cell","size","flick"].forEach(function(k){S[k]=+$(k).value});
+
+var NS="http://www.w3.org/2000/svg", meas=document.createElementNS(NS,"svg");
+meas.setAttribute("width","0");meas.setAttribute("height","0");meas.style.cssText="position:absolute;visibility:hidden";
+var p2d=PATHS.map(function(d){return new Path2D(d)}), info=PATHS.map(function(d){var p=document.createElementNS(NS,"path");p.setAttribute("d",d);meas.appendChild(p);return p});
+document.body.appendChild(meas);
+var LEN=info.map(function(p){return p.getTotalLength()});
+
+var GL=[], SH={};
+function layout(){
+  var s=S.size,w=GW*s,h=GH*s,cols=Math.ceil(VW/w)+2,rows=Math.ceil(VH/h)+2,x0=(VW-cols*w)/2,y0=(VH-rows*h)/2; GL=[];
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)GL.push({x:x0+c*w+(r%2?w/2:0),y:y0+r*h,i:r*cols+c});
+}
+function mkMask(color){
+  var c=document.createElement("canvas"); c.width=VW; c.height=VH; var x=c.getContext("2d");
+  x.fillStyle="#000"; GL.forEach(function(g){x.save();x.translate(g.x,g.y);x.scale(S.size,S.size);x.translate(-OX,-OY);p2d.forEach(function(p){x.fill(p)});x.restore()});
+  if(color){x.globalCompositeOperation="source-in";x.fillStyle=color;x.fillRect(0,0,VW,VH)}
+  return c;
+}
+function mkStage(id){var cv=$(id);return {cv:cv,ctx:cv.getContext("2d"),box:{x0:0,x1:VW,y0:0,y1:VH}}}
+var M=mkStage("cM"), P=mkStage("cP");
+function refill(){
+  SH.mask=mkMask(); SH.col=COLS.map(mkMask); SH.data=SH.mask.getContext("2d").getImageData(0,0,VW,VH).data;
+  [M,P].forEach(function(st){st.mask=SH.mask;st.col=SH.col;st.data=SH.data});
+}
+
+function alphaAt(st,x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=VW||y>=VH)return 0;return st.data[(y*VW+x)*4+3]}
+function covered(st,x,y,r){return alphaAt(st,x,y)>110||alphaAt(st,x-r,y)>110||alphaAt(st,x+r,y)>110||alphaAt(st,x,y-r)>110||alphaAt(st,x,y+r)>110}
+function orderVal(st,cx,cy){
+  var b=st.box, nx=(cx-b.x0)/(b.x1-b.x0), ny=(cy-b.y0)/(b.y1-b.y0), o;
+  switch(S.dir){
+    case "ltr":o=nx;break; case "rtl":o=1-nx;break; case "ttb":o=ny;break; case "btt":o=1-ny;break;
+    case "diag":o=(nx+ny)/2;break;
+    case "out":o=Math.hypot(nx-.5,(ny-.5)*.62)/.6;break; case "in":o=1-Math.hypot(nx-.5,(ny-.5)*.62)/.6;break;
+    default:o=Math.random();
+  }
+  return Math.max(0,Math.min(1,o));
+}
+function ranks(st,items){
+  var v=items.map(function(it,i){var o=orderVal(st,it.cx,it.cy);var r=it.rnd;return o*(1-S.dither)+r*S.dither});
+  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v); items.forEach(function(it,i){it.rank=(v[i]-lo)/((hi-lo)||1)});
+}
+function build(st){
+  var c=S.cell, i;
+  // drawn-in elements: the 23 shapes
+  st.paths=GL.map(function(g,k){return {cx:g.x+GW*S.size/2,cy:g.y+GH*S.size/2,rnd:hash(k*5+2),k:k,g:g}});
+  ranks(st,st.paths);
+  // bars: brick of pills
+  var gx=c*1.7, gy=c, bars=[]; i=0;
+  for(var y=st.box.y0,r=0;y<st.box.y1;y+=gy,r++){for(var x=st.box.x0-(r%2?gx/2:0);x<st.box.x1;x+=gx){if(covered(st,x+gx/2,y+gy/2,Math.min(gx,gy)*.35)){bars.push({x:x,y:y,w:gx,h:gy,cx:x+gx/2,cy:y+gy/2,rnd:hash(i*3+1),i:i})}i++}}
+  st.bars=bars; ranks(st,bars);
+  // scanline rows
+  var rows=[],gh=c*1.3; i=0;
+  for(var y2=st.box.y0;y2<st.box.y1;y2+=gh){rows.push({y:y2,h:gh,cx:(st.box.x0+st.box.x1)/2,cy:y2+gh/2,rnd:hash(i*9+4),i:i});i++}
+  st.rows=rows; ranks(st,rows);
+  // flicker squares
+  var cells=[]; i=0;
+  for(var y3=st.box.y0;y3<st.box.y1;y3+=c){for(var x3=st.box.x0;x3<st.box.x1;x3+=c){if(covered(st,x3+c/2,y3+c/2,c*.4)){cells.push({x:x3,y:y3,s:c,cx:x3+c/2,cy:y3+c/2,rnd:hash(i*11+6),i:i})}i++}}
+  st.cells=cells; ranks(st,cells);
+}
+function rerank(){[M,P].forEach(function(st){["paths","bars","rows","cells"].forEach(function(n){ranks(st,st[n])})})}
+function rebuild(){layout();refill();build(M);build(P)}
+
+function sizeCanvas(st){
+  var w=st.cv.parentNode.clientWidth||600, dpr=Math.min(2,window.devicePixelRatio||1);
+  st.cv.width=Math.round(w*dpr); st.cv.height=Math.round(w*dpr*VH/VW);
+}
+function resize(){sizeCanvas(M);sizeCanvas(P)}
+if(window.ResizeObserver){var ro=new ResizeObserver(resize);ro.observe($("cM").parentNode)}else window.addEventListener("resize",resize);
+
+var D=4;
+function timing(){D=4/S.speed;var w=D*.42,f=D*.2;return {w:w,f:f,span:Math.max(0,D-w-f)*S.stagger}}
+function q(p){return S.steps>0?Math.floor(p*S.steps)/S.steps:p}
+function render(st,t,poly){
+  var ctx=st.ctx, sc=st.cv.width/VW, T=timing(), pal=COLS.filter(function(c){return c!==S.pbg});
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.fillStyle=poly?S.pbg:"#ffffff"; ctx.fillRect(0,0,st.cv.width,st.cv.height);
+  var tick=Math.floor(t*(S.flick||1)), settleA=$("settle").checked?seg(t,D*.9,D*.98):0, n;
+  function colour(i,f){var c=poly?pal[(S.flick>0?tick+i:i)%pal.length]:"#000000";return poly?mix(c,"#000000",f):c}
+  if(S.mode==="draw"){
+    ctx.lineJoin="round";
+    st.paths.forEach(function(it){
+      var s=it.rank*T.span, p=q(ease(seg(t,s,s+T.w))), f=seg(t,s+T.w,s+T.w+T.f);
+      if(p<=0&&f<=0)return;
+      ctx.save(); ctx.setTransform(sc,0,0,sc,0,0); ctx.translate(it.g.x,it.g.y); ctx.scale(S.size,S.size); ctx.translate(-OX,-OY); ctx.lineWidth=S.sw/S.size;
+      for(var j=0;j<p2d.length;j++){
+        var L=LEN[j];
+        if(p>0){ctx.setLineDash([L,L]);ctx.lineDashOffset=L*(1-p);ctx.strokeStyle=colour(it.k,f);ctx.stroke(p2d[j])}
+        if(f>0){ctx.globalAlpha=f;ctx.fillStyle="#000";ctx.fill(p2d[j]);ctx.globalAlpha=1}
+      }
+      ctx.restore();
+    });
+  } else if(S.mode==="bars"){
+    ctx.setTransform(sc,0,0,sc,0,0);
+    st.bars.forEach(function(b){
+      var s=b.rank*T.span, p=q(ease(seg(t,s,s+T.w))), f=seg(t,s+T.w,s+T.w+T.f); if(p<=0)return;
+      var w=b.w*.86*p, h=b.h*.7; ctx.fillStyle=colour(b.i,f); ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(b.x+b.w*.07,b.y+b.h*.15,Math.max(.1,w),h,h/2);else ctx.rect(b.x+b.w*.07,b.y+b.h*.15,w,h); ctx.fill();
+    });
+    if(settleA>0){ctx.globalAlpha=settleA;ctx.drawImage(st.mask,0,0);ctx.globalAlpha=1}
+  } else if(S.mode==="scan"){
+    var b=st.box, W=b.x1-b.x0, trail=W*.28, dirSign=S.dir==="rtl"?-1:1;
+    st.rows.forEach(function(r){
+      var s=r.rank*T.span, p=q(ease(seg(t,s,s+T.w*1.3))); if(p<=0)return;
+      var end=p*(W+trail)-trail*0+0, from,to,ex,i0=r.i;
+      // black body then coloured head
+      var bodyEnd=Math.min(W,Math.max(0,end-trail*(p<1?1:0))), headEnd=Math.min(W,end);
+      function slice(src,a,z){if(z<=a)return; var sx=dirSign>0?b.x0+a:b.x1-z; ctx.drawImage(src,sx,r.y,z-a,r.h,sx*sc,r.y*sc,(z-a)*sc,r.h*sc)}
+      slice(st.mask,0,bodyEnd);
+      slice(poly?st.col[(COLS.indexOf(pal[(S.flick>0?tick+i0:i0)%pal.length]))]:st.mask,bodyEnd,headEnd);
+    });
+  } else {
+    ctx.setTransform(sc,0,0,sc,0,0);
+    st.cells.forEach(function(c){
+      var s=c.rank*T.span, a=seg(t,s,s+T.w); if(a<=0)return;
+      if(t<s+T.w){
+        var on=hash(c.i*7+tick*13)>.35; if(!on)return;
+        ctx.fillStyle=poly?pal[Math.floor(hash(c.i+tick*5)*pal.length)]:"#000"; ctx.fillRect(c.x,c.y,c.s,c.s);
+      } else ctx.drawImage(st.mask,c.x,c.y,c.s,c.s,c.x,c.y,c.s,c.s);
+    });
+    if(settleA>0){ctx.globalAlpha=settleA;ctx.drawImage(st.mask,0,0);ctx.globalAlpha=1}
+  }
+}
+var t=0,playing=true,last=0,hold=0;
+function tick(ts){
+  if(!last)last=ts; var dt=Math.min(.05,(ts-last)/1000); last=ts;
+  if(playing){t+=dt; if(t>=D){if($("loop").checked){hold+=dt;if(hold>.8){t=0;hold=0}}else{t=D;playing=false}}}
+  render(M,t,false); render(P,t,true); $("scrub").value=Math.round(Math.min(1,t/D)*1000);
+  requestAnimationFrame(tick);
+}
+function replay(){t=0;hold=0;playing=true}
+$("play").addEventListener("click",replay);
+$("scrub").addEventListener("input",function(){playing=false;t=(+this.value/1000)*D});
+["speed","dither","stagger","steps","sw","cell","size","flick"].forEach(function(k){
+  var el=$(k),out=$("o_"+k); out.textContent=el.value;
+  el.addEventListener("input",function(){S[k]=+el.value;out.textContent=el.value; if(k==="cell"||k==="size")rebuild(); else if(k==="dither")rerank(); if(k!=="sw"&&k!=="flick"&&k!=="steps")replay()});
+});
+$("dir").addEventListener("change",function(){S.dir=this.value;rerank();replay()});
+$("pbg").addEventListener("change",function(){S.pbg=this.value});
+$("modes").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});replay()});
+resize(); rebuild();
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){t=D;playing=false}
+requestAnimationFrame(tick);
+})();
+</script>

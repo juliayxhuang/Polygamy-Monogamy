@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restore Defaults</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Layout: a mock settings window (left) with the book's notes beside it (right). Greyscale at the default; colour arrives with every change. */
+body { background: var(--paper); }
+.page { display: grid; gap: 24px; padding-block: 32px 0; }
+.intro { max-width: 60ch; display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 500 clamp(2.4rem, 6vw, 4rem)/1 var(--serif); margin: 0; }
+.intro p { margin: 0; color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.win { background: #f8f8f6; border: 1px solid var(--rule); box-shadow: 0 1px 0 #fff inset, 0 10px 30px -18px rgba(0,0,0,.35); }
+.titlebar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: #ecece9; }
+.titlebar [data-amb] { width: 44px; margin-inline: 4px; flex: none; color: var(--ink); will-change: transform; }
+.titlebar [data-amb] svg { display: block; width: 100%; height: auto; overflow: visible; }
+.titlebar h2 { font: 500 14px/1.2 var(--sans); margin: 0; }
+.titlebar small { display: block; font-size: 12px; color: var(--muted); }
+.pips { display: flex; gap: 4px; margin-left: auto; }
+.pip { width: 22px; height: 8px; background: var(--rule); transition: background .3s; }
+.pip.on:nth-child(6n+1) { background: var(--pink); }
+.pip.on:nth-child(6n+2) { background: var(--orange); }
+.pip.on:nth-child(6n+3) { background: var(--yellow); }
+.pip.on:nth-child(6n+4) { background: var(--blue); }
+.pip.on:nth-child(6n+5) { background: var(--green); }
+.pip.on:nth-child(6n+6) { background: var(--pink); }
+
+.row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 8px 20px; padding: 16px; border-bottom: 1px solid #e3e3df; align-items: start; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.row.changed { background: #fff; }
+.row label.name, .row .name { font-weight: 500; font-size: 15px; display: block; }
+.row .help { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-left: 6px; vertical-align: middle; opacity: 0; transition: opacity .2s; }
+.row.changed .dot { opacity: 1; }
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid #b9b9b3; background: #ececea; }
+.seg label { position: relative; flex: 1 1 auto; text-align: center; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.seg span { display: block; padding: 8px 12px; font-size: 14px; border-right: 1px solid #b9b9b3; cursor: pointer; }
+.seg label:last-child span { border-right: 0; }
+.seg input:checked + span { background: var(--ink); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+.switches { display: grid; gap: 8px; }
+.sw { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; position: relative; }
+.sw input { position: absolute; opacity: 0; width: 38px; height: 22px; margin: 0; cursor: pointer; }
+.sw .track { width: 38px; height: 22px; background: #b9b9b3; border-radius: 11px; position: relative; flex: none; transition: background .2s; }
+.sw .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.sw input:checked + .track { background: var(--ink); }
+.sw input:checked + .track::after { transform: translateX(16px); }
+.sw input:focus-visible + .track { outline: 3px solid var(--focus); outline-offset: 2px; }
+.steps { counter-reset: s; }
+.steps .sw { padding-left: calc(var(--n) * 14px); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: #ecece9; }
+.foot .count { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: auto; font-variant-numeric: tabular-nums; }
+.restore { font: 500 14px/1 var(--sans); background: #fff; border: 1px solid #8f8f89; padding: 9px 16px; cursor: pointer; }
+.restore:hover { background: var(--ink); color: #fff; }
+
+.notes { display: grid; gap: 16px; position: sticky; top: 16px; }
+@media (max-width: 860px) { .notes { position: static; } }
+.card { background: var(--ink); color: #fff; padding: 20px 22px 22px; display: grid; gap: 12px; border: 2px solid var(--ink); }
+.card[data-tone="1"] { background: var(--pink); color: var(--ink); }
+.card[data-tone="2"] { background: var(--yellow); color: var(--ink); }
+.card[data-tone="3"] { background: var(--blue); }
+.card[data-tone="4"] { background: var(--orange); color: var(--ink); }
+.card[data-tone="5"] { background: var(--green); color: var(--ink); }
+.card .k { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .8; margin: 0; }
+.card h3 { font: 500 1.6rem/1.1 var(--serif); margin: 0; }
+.card p { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+.card cite { font: 500 12px/1.3 var(--mono); font-style: normal; opacity: .85; }
+.card.pop { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { from { transform: translateY(8px) rotate(-.6deg); opacity: .4; } to { transform: none; opacity: 1; } }
+.log { display: grid; gap: 6px; }
+.log h4 { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.log li { font-size: 14px; border-left: 4px solid var(--rule); padding: 2px 0 2px 10px; }
+.log li b { font-weight: 500; }
+.log .none { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="index.html" aria-label="Polygamy / Monogamy home"><span data-amb></span></a>
+  <ul>
+    <li><a class="page" href="index.html">The flip</a></li>
+    <li><a class="page" href="defaults.html" aria-current="page">Restore defaults</a></li>
+    <li><a class="page" href="smorgasbord.html">Smorgasbord</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">Relationship settings · version: default</p>
+    <h1>Restore defaults</h1>
+    <p>Every setting starts where most people assume it should. Change one and the book's research explains that choice. Nothing here is a recommendation, and the button at the bottom puts everything back.</p>
+  </header>
+
+  <div class="layout">
+    <section class="win" aria-label="Relationship settings">
+      <div class="titlebar">
+        <div id="mark" data-amb></div>
+        <div><h2>Relationship Settings</h2><small id="status">All settings at default</small></div>
+        <div class="pips" id="pips" aria-hidden="true"></div>
+      </div>
+      <form id="settings" onsubmit="return false"></form>
+      <div class="foot">
+        <span class="count" id="count">0 of 6 changed from default</span>
+        <button class="restore" id="restore" type="button">Restore Defaults</button>
+      </div>
+    </section>
+
+    <aside class="notes" aria-live="polite">
+      <div class="card" id="card"></div>
+      <div class="log"><h4>Changed from default</h4><ul id="log"></ul></div>
+    </aside>
+  </div>
+
+  <footer class="site-foot">
+    <p>Quotes and figures are from the book's research pages. Interviewees are named by first name only.</p>
+    <p>Sources: Kyle York, Journal of Social Philosophy (2023); Psychology Today (2022, 2023); Moors et al., Frontiers in Psychology (2021); Chantal Gautier, The Conversation (2023); Amy Gahran (2017); Stephanie Coontz via the Seattle Times (2004); Elisabeth Sheff via Psychology Today; FindLaw and ABA Journal.</p>
+  </footer>
+</div>
+
+<script src="ambigram.js"></script>
+<script>
+const SETTINGS = [
+  { id: "excl", label: "Exclusivity", help: "Who else is part of the picture.", type: "seg", def: "excl",
+    opts: [["excl", "Only each other"], ["open", "Open"], ["poly", "Loving others too"]],
+    notes: {
+      excl: { t: "Philosopher Kyle York gives four reasons exclusivity can be worth choosing: practicality, intimacy, specialness and jealousy. He argues it is a reasonable choice, not the only right one: “Either option is permissible.”", s: "Kyle York, Journal of Social Philosophy, 2023" },
+      open: { t: "Open relationships usually start with a couple. The two stay emotionally committed to each other and agree that either one can have sex with other people. The outside relationships are generally not meant to become romantic.", s: "Psychology Today, 2022" },
+      poly: { t: "Polyamory means having more than one loving relationship at a time, with everyone's knowledge. In a 2021 study of about 3,400 single American adults, 10.7 percent had been polyamorous at some point, and another 16.8 percent said they would like to be.", s: "Moors et al., Frontiers in Psychology, 2021" }
+    } },
+  { id: "rules", label: "Rules", help: "How the agreement gets made.", type: "seg", def: "assumed",
+    opts: [["assumed", "Assumed"], ["talked", "Talked through"]],
+    notes: {
+      assumed: { t: "Couples define the rules differently. For some, flirting or a close emotional friendship counts as a betrayal. For others, only sex does. Many couples never discuss their rules at all and assume they agree.", s: "Monogamy side, “Monogamy, defined”" },
+      talked: { t: "The sex therapist Chantal Gautier puts the emphasis on consent that keeps being checked: everyone knows what is happening, everyone chose it, and anyone can ask to change the terms later.", s: "Chantal Gautier, The Conversation, 2023" }
+    } },
+  { id: "cheat", label: "What counts as cheating", help: "Switch off what would not.", type: "multi", def: ["sex", "flirt", "emo"],
+    opts: [["sex", "Sex with someone else"], ["flirt", "Flirting"], ["emo", "A close emotional friendship"]],
+    notes: {
+      sex: { t: "What makes a relationship monogamous is an agreement more than a behaviour. About 20 percent of American men and 13 percent of American women say they have cheated while married. The figure is used both to argue monogamy goes against human nature and to argue people value it deeply.", s: "BBC Science Focus, 2026; Conley et al., 2013" },
+      flirt: { t: "For some couples, flirting counts as betrayal. For others, only sex does. Partners can agree not to have sex or romance with others, York argues, but one can't forbid the other from talking to people.", s: "Monogamy side; Kyle York, 2023" },
+      emo: { t: "For some couples, a close emotional friendship counts as betrayal. For others, only sex does. Some talk their rules through in detail. Many assume.", s: "Monogamy side, “Monogamy, defined”" }
+    } },
+  { id: "home", label: "Living arrangement", help: "Where everyone sleeps.", type: "seg", def: "one",
+    opts: [["one", "One home"], ["apart", "Separate homes"], ["many", "Shared household"]],
+    notes: {
+      one: { t: "Social monogamy describes two people who live as a pair, share a home, and raise children together. Researchers split monogamy into parts, and a relationship can meet one without meeting the others.", s: "Monogamy side, “Monogamy, defined”" },
+      apart: { t: "Someone might have a partner they love but will never live with. Amy Gahran's point is not that everyone should live this way. It is that people should choose the steps that matter to them instead of assuming them.", s: "Amy Gahran via Psychology Today, 2023" },
+      many: { t: "Some polyamorous people form a triad of three people or a quad of four, all involved with one another. A group that agrees not to take on new partners practises polyfidelity.", s: "Psychology Today, 2022" }
+    } },
+  { id: "steps", label: "Milestones", help: "The steps up the relationship escalator. Switch off any you'd skip.", type: "multi", def: ["excl", "love", "live", "marry", "kids"], stepped: true,
+    opts: [["excl", "Become exclusive"], ["love", "Say “I love you”"], ["live", "Move in together"], ["marry", "Marry"], ["kids", "Have children"]],
+    notes: {
+      excl: { t: "Amy Gahran calls the default sequence the relationship escalator: a couple dates, becomes exclusive, says “I love you,” moves in, marries and has children. Society carries couples up with approval, and a relationship tends to be taken seriously only if it is headed for the top.", s: "Amy Gahran, 2017, via Psychology Today" },
+      love: { t: "On the Multiamory podcast, hosts have described non-monogamous people who want the traditional milestones and feel judged within their own communities for wanting them. Not everyone wants off the escalator.", s: "Multiamory, episode 493" },
+      live: { t: "Someone might have a partner they love but will never live with, or two partners at very different stages. The escalator assumes one speed and one order.", s: "Amy Gahran via Psychology Today, 2023" },
+      marry: { t: "For most of recorded history marriage had little to do with love. The idea of marrying for love grew out of the Enlightenment in the 1700s and became the common expectation only about a century ago.", s: "Stephanie Coontz via the Seattle Times, 2004" },
+      kids: { t: "The sociologist Elisabeth Sheff followed polyamorous families for many years and found children could benefit from more adults around. Abuse and neglect occur in every kind of family, and the research does not show they are more common in polyamorous ones.", s: "Elisabeth Sheff via Psychology Today" }
+    } },
+  { id: "law", label: "Legal recognition", help: "Who the law counts as your partners.", type: "seg", def: "one",
+    opts: [["one", "One spouse"], ["dom", "Several domestic partners"]],
+    notes: {
+      one: { t: "In every U.S. state a marriage is between two people. The 2022 Respect for Marriage Act includes an amendment ruling out recognition of polygamous marriages or partnerships of more than two people.", s: "ABA Journal" },
+      dom: { t: "In June 2020 Somerville, Massachusetts became the first U.S. city to recognise relationships of more than two adults, granting a smaller set of rights such as hospital visits. Alan Hawkins warns it risks trivialising marriage. Advocates say they are not asking for plural marriage.", s: "FindLaw; ABA Journal" }
+    } }
+];
+
+const $ = id => document.getElementById(id);
+const state = {};
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+SETTINGS.forEach(s => { state[s.id] = s.type === "seg" ? s.def : new Set(s.def); });
+
+/* ---- build the controls ---- */
+$("settings").innerHTML = SETTINGS.map(s => {
+  let ctl;
+  if (s.type === "seg") {
+    ctl = `<fieldset><legend class="name" style="float:left;width:0;height:0;overflow:hidden">${esc(s.label)}</legend><div class="seg">` +
+      s.opts.map(([v, t]) => `<label><input type="radio" name="${s.id}" value="${v}"${v === s.def ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") + `</div></fieldset>`;
+  } else {
+    ctl = `<fieldset><legend class="name" style="float:left;width:0;height:0;overflow:hidden">${esc(s.label)}</legend><div class="switches${s.stepped ? " steps" : ""}">` +
+      s.opts.map(([v, t], i) => `<label class="sw" style="--n:${i}"><input type="checkbox" name="${s.id}" value="${v}" checked><span class="track"></span><span>${esc(t)}</span></label>`).join("") + `</div></fieldset>`;
+  }
+  return `<div class="row" id="row-${s.id}"><div><span class="name">${esc(s.label)}<i class="dot"></i></span><p class="help">${esc(s.help)}</p></div>${ctl}</div>`;
+}).join("");
+$("pips").innerHTML = SETTINGS.map(() => '<span class="pip"></span>').join("");
+
+/* ---- the mark turns as settings change ---- */
+const mark = $("mark"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ang = 0, vel = 0, tgt = 0, raf = 0, last = 0;
+function paintMark() { mark.style.transform = `rotate(${ang}deg)`; }
+function tick(now) {
+  const dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
+  vel += (110 * (tgt - ang) - 13 * vel) * dt; ang += vel * dt; paintMark();
+  if (Math.abs(tgt - ang) > .05 || Math.abs(vel) > .05) raf = requestAnimationFrame(tick); else { ang = tgt; vel = 0; paintMark(); raf = 0; }
+}
+function turnTo(a) { tgt = a; if (reduce) { ang = a; paintMark(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+/* ---- state helpers ---- */
+const isChanged = s => s.type === "seg" ? state[s.id] !== s.def : (s.def.length !== state[s.id].size || s.def.some(v => !state[s.id].has(v)));
+let latest = null, order = [];       // order: setting ids by most recent change
+
+function noteFor(s, key) { return s.notes[key]; }
+function showCard(s, key, tone) {
+  const n = noteFor(s, key), card = $("card");
+  const label = s.opts.find(o => o[0] === key)[1];
+  card.dataset.tone = tone;
+  card.innerHTML = `<p class="k">${esc(s.label)} · ${esc(label)}</p><h3>${esc(label)}</h3><p>${esc(n.t)}</p><cite>${esc(n.s)}</cite>`;
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+}
+function showIntro() {
+  const card = $("card"); card.dataset.tone = "0";
+  card.innerHTML = `<p class="k">Notes from the book</p><h3>Everything is at its default.</h3><p>Defaults are where most people start, not a verdict. Change any setting and this panel shows what the book says about that choice, with its source.</p><cite>Polygamy / Monogamy</cite>`;
+}
+function refresh() {
+  const changed = SETTINGS.filter(isChanged);
+  SETTINGS.forEach((s, i) => {
+    $("row-" + s.id).classList.toggle("changed", isChanged(s));
+    $("pips").children[i].classList.toggle("on", isChanged(s));
+  });
+  const n = changed.length;
+  $("count").textContent = `${n} of ${SETTINGS.length} changed from default`;
+  $("status").textContent = n ? `${n} setting${n > 1 ? "s" : ""} changed` : "All settings at default";
+  document.querySelector(".eyebrow").textContent = `Relationship settings · version: ${n ? "custom" : "default"}`;
+  turnTo(180 * n / SETTINGS.length);
+  const ids = order.filter(id => changed.some(c => c.id === id));
+  $("log").innerHTML = ids.length
+    ? ids.slice().reverse().map(id => { const s = SETTINGS.find(x => x.id === id);
+        const val = s.type === "seg" ? s.opts.find(o => o[0] === state[id])[1]
+          : "off: " + (s.opts.filter(o => !state[id].has(o[0])).map(o => o[1]).join(", ") || "none") + (s.opts.every(o => state[id].has(o[0])) ? "" : "");
+        return `<li style="border-left-color:var(--${["pink","orange","yellow","blue","green"][SETTINGS.indexOf(s) % 5]})"><b>${esc(s.label)}:</b> ${esc(val)}</li>`; }).join("")
+    : '<li class="none" style="border-left-color:transparent">Nothing yet.</li>';
+}
+
+$("settings").addEventListener("change", e => {
+  const el = e.target, s = SETTINGS.find(x => x.id === el.name); if (!s) return;
+  let key;
+  if (s.type === "seg") { state[s.id] = el.value; key = el.value; }
+  else { el.checked ? state[s.id].add(el.value) : state[s.id].delete(el.value); key = el.value; }
+  order = order.filter(id => id !== s.id).concat(s.id);
+  showCard(s, key, (SETTINGS.indexOf(s) % 5) + 1);
+  refresh();
+});
+
+$("restore").addEventListener("click", () => {
+  SETTINGS.forEach(s => {
+    state[s.id] = s.type === "seg" ? s.def : new Set(s.def);
+    document.querySelectorAll(`[name="${s.id}"]`).forEach(inp => { inp.checked = s.type === "seg" ? inp.value === s.def : true; });
+  });
+  order = []; refresh();
+  const card = $("card"); card.dataset.tone = "0";
+  card.innerHTML = `<p class="k">Defaults restored</p><h3>Back where you started.</h3><p>The defaults are a starting point. They are not an argument, and neither is any other setting.</p><cite>Polygamy / Monogamy</cite>`;
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+});
+
+showIntro();
+refresh();
+
+/* Opening state: a few example changes would hide the defaults, so the page opens untouched. */
+</script>
+</body>
+</html>

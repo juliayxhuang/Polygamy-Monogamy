@@ -1,0 +1,203 @@
+<title>Coraline Phrase Studies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one section per phrase, a grid of looping stages in Coraline's gold and magenta, each with its own controls */
+@font-face{font-family:"Gramercy";src:url(data:font/ttf;base64,__FONT__) format("truetype");font-weight:200 1000;font-display:block}
+:root{--bg:#f4f4f2;--fg:#161616;--mute:#6b6b68;--line:#d9d9d4;--panel:#fff;--gold:#FFED9D;--mag:#CC008C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#f1f1ee;--mute:#9a9a95;--line:#34342f;--panel:#222220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#f1f1ee;--mute:#9a9a95;--line:#34342f;--panel:#222220;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+h1{font:600 20px/1.2 system-ui,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px;max-width:70ch}
+section{margin:0 0 44px}
+h2{font:500 15px/1.35 system-ui,sans-serif;margin:0 0 4px}
+h2 q{quotes:"“" "”"}
+.note{color:var(--mute);margin:0 0 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:22px 20px}
+.card{margin:0;min-width:0}
+.st{position:relative;aspect-ratio:16/10;background:var(--gold);color:var(--mag);overflow:hidden;container-type:inline-size;border-radius:2px}
+.in{position:absolute;inset:0;display:grid;place-items:center;font-family:Gramercy,serif;font-weight:350;font-variation-settings:"opsz" 12;font-size:6cqw;line-height:normal;font-feature-settings:normal}
+.ctx{position:absolute;left:2.6cqw;top:2.2cqw;max-width:92%;font:350 1.7cqw/1.3 Gramercy,serif;font-variation-settings:"opsz" 12;color:var(--mag);opacity:.55;z-index:5;pointer-events:none}
+.l{display:inline-block;white-space:pre}
+.abs{position:absolute}
+.line{white-space:nowrap;text-align:center}
+.wrap{max-width:80cqw;text-align:center;line-height:1.22}
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px}
+.cap b{font-weight:600}
+.cap button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
+.cap button:focus-visible,.cap input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cap label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.cap input[type=range]{width:96px}
+.chk{color:var(--fg)}
+</style>
+<h1>Coraline Phrase Studies</h1>
+<p class="sub">Experiments for phrases from Coraline's interview, in the gold and magenta of her page. Each stage loops while it is on screen. Replay restarts it, and the sliders change how it behaves. Some respond to the pointer.</p>
+<div id="app"></div>
+<script>
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+function lerp(a,b,x){return a+(b-a)*x}
+function eIO(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function eO(x){return 1-Math.pow(1-x,3)}
+function eOB(x){var c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function rnd(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function letters(parent,text,cls){return Array.from(text).map(function(ch){var s=el('span','l'+(cls?' '+cls:''),ch===' '?' ':ch);parent.appendChild(s);return s})}
+function line(inn,cls){var d=el('div','line'+(cls?' '+cls:''));inn.appendChild(d);return d}
+function wvar(w){return '"opsz" 12, "wght" '+Math.round(w)}
+
+var SECTIONS=[];
+function section(phrase,note){var s={phrase:phrase,note:note||'',exps:[]};SECTIONS.push(s);return function(name,dur,params,build,opt){s.exps.push({name:name,dur:dur,params:params,build:build,opt:opt||{}})}}
+
+/* ---------- 1. extension of hookup culture, ---------- */
+var S1=section('extension of hookup culture,','“Extension” opens its letter-spacing, “of hookup culture,” bends up along a curve, “culture” builds up in layers.');
+S1('Extension',6.5,[{id:'amt',label:'Spacing',min:.1,max:.8,step:.01,val:.38}],function(inn,P){
+  inn.style.fontSize='6.4cqw';var ln=line(inn),w=el('span'),ls=letters(w,'extension'),rest=el('span','',' of hookup culture,');ln.append(w,rest);
+  return function(t){var p=eOB(seg(t,.5,2.7));w.style.letterSpacing=(p*P.amt).toFixed(3)+'em';rest.style.opacity=seg(t,2.3,3.3)}});
+S1('Hook up',7,[{id:'curl',label:'Curl',min:10,max:90,step:1,val:34}],function(inn,P){
+  inn.style.fontSize='3.3cqw';var pre=el('div','abs','Yeah. I think it’s an extension');pre.style.cssText='left:12%;top:44%;white-space:nowrap';inn.appendChild(pre);
+  var box=el('div','abs');inn.appendChild(box);var ls=letters(box,'of hookup culture,'),adv=ls.map(function(l){return l.offsetWidth});
+  box.style.left=(pre.offsetLeft+pre.offsetWidth+parseFloat(getComputedStyle(pre).fontSize)*.6)+'px';box.style.top=(pre.offsetTop+parseFloat(getComputedStyle(pre).fontSize)*1.5)+'px';
+  ls.forEach(function(l){l.style.position='absolute';l.style.left='0';l.style.top='0';l.style.transformOrigin='0 80%'});var n=ls.length;
+  return function(t){var hp=eIO(seg(t,.8,4.6)),x=0,y=0,a=hp*5;pre.style.opacity=seg(t,0,.5);box.style.opacity=seg(t,.2,.7);ls.forEach(function(l,i){l.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+a.toFixed(1)+'deg)';var r=a*Math.PI/180;x+=adv[i]*Math.cos(r);y+=adv[i]*Math.sin(r);a-=hp*P.curl/(n-1)*1.0})}});
+S1('Culture, layered',7,[{id:'dep',label:'Depth',min:20,max:200,step:2,val:110}],function(inn,P){
+  inn.style.fontSize='9cqw';inn.style.perspective='700px';var sc=el('div','abs');sc.style.cssText='left:50%;top:50%;transform-style:preserve-3d';inn.appendChild(sc);
+  var L=[];for(var j=0;j<24;j++){var d=el('div','abs','culture,');d.style.cssText='left:0;top:0;white-space:nowrap;opacity:0';sc.appendChild(d);L.push(d)}
+  return function(t){var k=t*3;L.forEach(function(d,j){var age=k-j;if(age<0){d.style.opacity=0;return}
+    d.style.transform='translate(-50%,-50%) translate3d('+(-age*.6)+'px,'+(-age*5)+'px,'+(-age*P.dep)+'px)';d.style.opacity=Math.max(0,1-age*.085)*Math.min(1,age*4);d.style.filter='blur('+Math.min(6,age*.35).toFixed(1)+'px)'})}});
+
+/* ---------- 2. I think it's all socially constructed. ---------- */
+var S2=section('I think it’s all socially constructed.','“Constructed” is built; the sentence becomes a structure.');
+S2('Built, block by block',7,[{id:'gap',label:'Pace',min:.1,max:.5,step:.01,val:.24}],function(inn,P){
+  inn.style.fontSize='5.6cqw';var ln=line(inn),pre=el('span','','I think it’s all socially '),w=el('span'),ls=letters(w,'constructed.');ln.append(pre,w);
+  var base=el('div','abs');base.style.cssText='left:10%;right:10%;top:60%;height:.25cqw;background:var(--mag);transform-origin:0 50%';inn.appendChild(base);
+  return function(t){pre.style.opacity=seg(t,0,.8);base.style.transform='scaleX('+eIO(seg(t,.3,1.4))+')';
+    ls.forEach(function(l,i){var s=1.5+i*P.gap,p=seg(t,s,s+.5),y=-3.2*(1-p*p),b=seg(t,s+.5,s+.85);y-=Math.sin(b*Math.PI)*.16*(1-b);l.style.opacity=seg(p,0,.15);l.style.transform='translateY('+y.toFixed(3)+'em) rotate('+((1-p)*(rnd(i)-.5)*60).toFixed(1)+'deg)'})}});
+S2('Turning structure',6,[{id:'tilt',label:'Tilt',min:-30,max:30,step:1,val:-12}],function(inn,P){
+  inn.style.fontSize='4.8cqw';inn.style.perspective='1200px';var W=34,H=15,cube=el('div','abs');cube.style.cssText='left:50%;top:50%;width:'+W+'cqw;height:'+H+'cqw;margin:-'+H/2+'cqw 0 0 -'+W/2+'cqw;transform-style:preserve-3d';inn.appendChild(cube);
+  ['I think','it’s all','socially','constructed.'].forEach(function(w,k){var f=el('div','',w);f.style.cssText='position:absolute;inset:0;display:grid;place-items:center;border:.35cqw solid var(--mag);backface-visibility:hidden;transform:rotateY('+k*90+'deg) translateZ('+W/2+'cqw)';cube.appendChild(f)});
+  return function(t){var st=1.3,k=Math.floor(t/st),fr=t/st-k,ang=-(k+eIO(seg(fr,.3,1)))*90;cube.style.transform='translateZ(-'+W/2+'cqw) rotateX('+P.tilt+'deg) rotateY('+ang.toFixed(2)+'deg)'}},{ctx:true});
+
+/* ---------- 3. commitment is choosing to see... ---------- */
+var S3=section('So I think commitment is choosing to see another person, continuing to make them feel seen, and actually seeing them.','Seeing, as focus, and seeing, as being looked at.');
+S3('Coming into focus',7.5,[{id:'blur',label:'Blur',min:2,max:14,step:1,val:8},{id:'reach',label:'Spotlight',min:1.5,max:6,step:.1,val:3}],function(inn,P){
+  inn.style.fontSize='3.5cqw';var box=el('div','wrap');inn.appendChild(box);var toks='So I think commitment is choosing to see another person, continuing to make them feel seen, and actually seeing them.'.split(' '),key=/^(commitment|choosing|see|continuing|seen,|seeing)$/;
+  var ws=toks.map(function(w,i){var s=el('span','',w);s.style.display='inline-block';s.style.whiteSpace='pre';box.appendChild(s);box.appendChild(document.createTextNode(' '));s._k=key.test(w);return s}),N=ws.length;
+  return function(t){var p=eIO(seg(t,.4,5.4)),s=p*(N+P.reach*2)-P.reach,end=seg(t,5.3,6.4);
+    ws.forEach(function(w,i){var d=i-s,f;if(d>0)f=Math.max(0,1-d/P.reach);else f=w._k?1:Math.max(.35,1+d/(P.reach*1.5));f=lerp(f,1,end);
+      w.style.filter='blur('+((1-f)*P.blur).toFixed(1)+'px)';w.style.opacity=(.35+.65*f).toFixed(2);var wt=350+(w._k?420*f:0);w.style.fontVariationSettings=wvar(wt);w.style.transform='scale('+(1+(w._k?.1:0)*f)+')'})}});
+S3('Being looked at',8,[{id:'z',label:'Depth',min:0,max:160,step:2,val:70}],function(inn,P){
+  inn.style.fontSize='11cqw';inn.style.perspective='900px';var stack=el('div','abs');stack.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%);transform-style:preserve-3d;display:grid;gap:.01em;justify-items:center';inn.appendChild(stack);
+  var WS=['see','seen','seeing'].map(function(w){var d=el('div');d.style.transformStyle='preserve-3d';var ls=letters(d,w);d._eyes=ls.filter(function(l){return l.textContent==='e'});stack.appendChild(d);return d});
+  var st=inn.parentNode,mx=0,my=0,last=-1e9,sx=0,sy=0;st.addEventListener('pointermove',function(e){var r=st.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*2;my=((e.clientY-r.top)/r.height-.5)*2;last=performance.now()});
+  return function(t){var idle=performance.now()-last>2500,tx=idle?Math.sin(t*1.1)*.9:mx,ty=idle?Math.cos(t*.8)*.6:my;sx+=(tx-sx)*.12;sy+=(ty-sy)*.12;
+    WS.forEach(function(d,k){d.style.transform='translateZ('+(k*P.z)+'px) rotateY('+(sx*38).toFixed(1)+'deg) rotateX('+(-sy*26).toFixed(1)+'deg)';d._eyes.forEach(function(l){l.style.transform='translate('+(sx*.05).toFixed(3)+'em,'+(sy*.04).toFixed(3)+'em)'})})}});
+
+/* ---------- 4. holding hands ---------- */
+var S4=section('I would argue that holding hands is sometimes much more intimate than the physical act of having sex, because it’s the experience that makes something intimate.','Closeness, shown as distance: things meet, one moves near and one far, and “intimate” closes up.');
+S4('Meeting',6,[{id:'sq',label:'Squeeze',min:0,max:.2,step:.005,val:.07}],function(inn,P){
+  inn.style.fontSize='9.5cqw';var A=el('div','abs','holding'),B=el('div','abs','hands');A.style.whiteSpace=B.style.whiteSpace='nowrap';inn.append(A,B);var wa=A.offsetWidth,wb=B.offsetWidth;
+  return function(t){var p=seg(t,.6,2.6),e=eIO(p),gap=.12*parseFloat(getComputedStyle(inn).fontSize),far=.34*inn.clientWidth,xa=-(wb+gap)/2-(1-e)*far-wa/2,xb=(wa+gap)/2+(1-e)*far+wb/2;
+    var hit=seg(t,2.6,3.2),sq=Math.sin(hit*Math.PI)*P.sq;A.style.left='50%';B.style.left='50%';A.style.top=B.style.top='50%';
+    A.style.transform='translate('+(xa-wa/2*(-0))+'px,-50%) translateX(-50%) translateX('+(wa/2)+'px) scaleX('+(1-sq)+') rotate('+(-sq*10)+'deg)';
+    B.style.transform='translate('+xb+'px,-50%) translateX(-50%) scaleX('+(1-sq)+') rotate('+(sq*10)+'deg)'}});
+S4('Near and far',9,[{id:'dist',label:'Distance',min:100,max:700,step:10,val:380}],function(inn,P){
+  inn.style.fontSize='6cqw';inn.style.perspective='1000px';var sc=el('div','abs');sc.style.cssText='left:50%;top:50%;transform-style:preserve-3d';inn.appendChild(sc);
+  function item(txt,z,y,sz,op,bl){var d=el('div','abs',txt);d.style.cssText='left:0;top:0;white-space:nowrap;transform:translate(-50%,-50%) translate3d(0,'+y+'cqw,'+z+'px);font-size:'+sz+'em;opacity:'+op+';filter:blur('+bl+'px)';sc.appendChild(d);return d}
+  item('the physical act of having sex',-900,-9,.7,.6,2);var mid=item('holding hands',0,0,1,1,0),near=item('intimate',160,9,1.15,1,0);
+  return function(t){var dolly=eIO(seg(t,.6,7.2))*P.dist;sc.style.transform='translateZ('+dolly.toFixed(1)+'px)';near.style.opacity=seg(t,2.4,3.4)}});
+S4('Intimate',6,[{id:'wide',label:'Start apart',min:.3,max:1.2,step:.02,val:.8}],function(inn,P){
+  inn.style.fontSize='13cqw';var w=el('div','line');inn.appendChild(w);var ls=letters(w,'intimate');
+  return function(t){var p=eIO(seg(t,.6,4.2));w.style.letterSpacing=lerp(P.wide,-.07,p).toFixed(3)+'em';w.style.fontVariationSettings=wvar(lerp(350,640,p));ls.forEach(function(l,i){l.style.transform='translateY('+(Math.sin(i*1.7)*(1-p)*.12).toFixed(3)+'em)'})}});
+
+/* ---------- picks ---------- */
+var S5=section('So it’s all about who holds the power.','Also worth emphasising: “power” takes the room.');
+S5('Power takes the room',6,[{id:'sc',label:'Size of “power”',min:1.4,max:3.2,step:.05,val:2.3}],function(inn,P){
+  inn.style.fontSize='5cqw';var ln=el('div','wrap');ln.style.whiteSpace='normal';inn.appendChild(ln);var small=[],ts='So it’s all about who holds the'.split(' ').map(function(w){var s=el('span','',w);s.style.display='inline-block';ln.appendChild(s);ln.appendChild(document.createTextNode(' '));small.push(s);return s});var pw=el('span','','power.');pw.style.display='inline-block';ln.appendChild(pw);
+  return function(t){var p=eIO(seg(t,.8,3.4));small.forEach(function(s,i){s.style.fontSize=lerp(1,.5,p)+'em';s.style.opacity=lerp(1,.55,p)});pw.style.fontSize=lerp(1,P.sc,p)+'em';pw.style.fontVariationSettings=wvar(lerp(350,900,p))}});
+var S6=section('I go into them with the idea that they’re going to end.','Also worth emphasising: “end” falls away.');
+S6('The end falls away',6.5,[{id:'back',label:'Fall',min:100,max:700,step:10,val:420}],function(inn,P){
+  inn.style.fontSize='5.2cqw';inn.style.perspective='700px';var ln=line(inn);ln.style.transformStyle='preserve-3d';var pre=el('span','','I go into them with the idea that they’re going to '),w=el('span'),ls=letters(w,'end.');w.style.display='inline-block';w.style.transformStyle='preserve-3d';ln.append(pre,w);
+  return function(t){ls.forEach(function(l,i){var s=1.4+(ls.length-1-i)*.45,p=seg(t,s,s+1.2),e=p*p;l.style.transform='translate3d(0,'+(e*1.2).toFixed(2)+'em,'+(-e*P.back).toFixed(0)+'px) rotateX('+(e*80).toFixed(0)+'deg)';l.style.opacity=1-seg(p,.4,1)})}});
+var S7=section('If you just let yourself be free','Also worth emphasising: “free” gets out of the line.');
+S7('Free, off the line',7,[{id:'drift',label:'Drift',min:4,max:34,step:1,val:18}],function(inn,P){
+  inn.style.fontSize='6.4cqw';inn.style.perspective='900px';var ln=line(inn),pre=el('span','','If you just let yourself be '),w=el('span'),ls=letters(w,'free');w.style.display='inline-block';ln.append(pre,w);
+  return function(t){var out=eIO(seg(t,1,2.8)),back=1-eIO(seg(t,5,6.5)),o=out*back;ls.forEach(function(l,i){var a=rnd(i+3)*6.28,r=(.5+rnd(i+9)*.7)*P.drift,bob=Math.sin(t*1.3+i*2)*.9*o;
+      l.style.transform='translate3d('+(Math.cos(a)*r*o).toFixed(2)+'cqw,'+(Math.sin(a)*r*.6*o+bob).toFixed(2)+'cqw,'+((rnd(i+5)-.4)*300*o).toFixed(0)+'px) rotate('+((rnd(i+1)-.5)*90*o).toFixed(1)+'deg)'})}});
+
+/* ---------- 8. So the perk is that you're not confined. ---------- */
+var S8=section('So the perk is that you’re not confined.','The words wind in toward “confined.”, and the whole spiral grows from small, slowly.');
+S8('Growing out',12,[{id:'from',label:'Start size',min:.05,max:.6,step:.01,val:.12}],function(inn,P){
+  inn.style.fontSize='3.4cqw';var box=el('div','abs');box.style.cssText='left:50%;top:50%;width:0;height:0';inn.appendChild(box);
+  var fs=parseFloat(getComputedStyle(inn).fontSize),ls=letters(box,'So the perk is that you’re not'),cf=el('div','abs','confined.');cf.style.cssText='left:0;top:0;white-space:nowrap;transform:translate(-50%,-50%)';box.appendChild(cf);
+  var adv=ls.map(function(l){return l.offsetWidth*1.2}),phi=-1.1,pos=[];
+  ls.forEach(function(l,i){var prog=i/(ls.length-1),r=fs*(5.4-2.0*prog);phi+=adv[i]*.5/r;pos.push({x:Math.cos(phi)*r,y:Math.sin(phi)*r,a:phi*180/Math.PI+90});phi+=adv[i]*.5/r;l.style.position='absolute';l.style.left='0';l.style.top='0'});
+  return function(t){var g=eIO(seg(t,.3,10.5)),sc=lerp(P.from,1,g);box.style.transform='scale('+sc.toFixed(3)+')';
+    ls.forEach(function(l,i){var o=seg(t,.3+i*.13,.3+i*.13+.7);l.style.opacity=o;l.style.transform='translate('+pos[i].x.toFixed(1)+'px,'+pos[i].y.toFixed(1)+'px) rotate('+pos[i].a.toFixed(1)+'deg) translate(-50%,-50%)'});
+    var c=eO(seg(t,4.5,11));cf.style.opacity=seg(t,3.8,5);cf.style.fontSize=lerp(.7,1.5,c)+'em'}});
+
+/* ---------- 9. I didn’t realize this was such a big problem ... ---------- */
+var BOXTXT='I didn’t realize this was such a big problem, but I think it’s unnecessarily bothersome that we try to fit ourselves into boxes, whether it’s labels, fitting in with social norms, or dealing with our own social conditioning.';
+var S9=section(BOXTXT,'Boxes, labels and conditioning. The block is justified into a box, as on the interview page.');
+function boxBlock(inn,html){var b=el('div','abs');b.style.cssText='left:50%;top:50%;width:44cqw;transform:translate(-50%,-50%);font-size:2.25cqw;line-height:1.3;text-align:justify;text-align-last:justify;hyphens:none';if(html)b.innerHTML=html;else b.textContent=BOXTXT;inn.appendChild(b);return b}
+function frameBars(inn){var bars=['t','r','b','l'].map(function(k){var d=el('div','abs');d.style.cssText='background:var(--mag);transform-origin:'+(k==='t'?'0 0':k==='r'?'100% 0':k==='b'?'100% 100%':'0 100%');inn.appendChild(d);return d});return bars}
+function setFrame(bars,x,y,w,h,th,p){ /* p 0..1 draws the four edges one after another around the rectangle */
+  var a=eIO(seg(p,0,.3)),b=eIO(seg(p,.25,.5)),c=eIO(seg(p,.5,.75)),d=eIO(seg(p,.75,1));
+  function pos(e,l,t,ww,hh){e.style.left=l+'cqw';e.style.top=t+'cqw';e.style.width=ww+'cqw';e.style.height=hh+'cqw'}
+  pos(bars[0],x,y,w,th);bars[0].style.transform='scaleX('+a+')';
+  pos(bars[1],x+w-th,y,th,h);bars[1].style.transform='scaleY('+b+')';
+  pos(bars[2],x,y+h-th,w,th);bars[2].style.transform='scaleX('+c+')';
+  pos(bars[3],x,y,th,h);bars[3].style.transform='scaleY('+d+')'}
+S9('Boxed in',7,[{id:'pad',label:'Starts loose',min:2,max:14,step:.5,val:8}],function(inn,P){
+  var box=boxBlock(inn),bars=frameBars(inn);
+  return function(t){var r=box.getBoundingClientRect(),st=inn.getBoundingClientRect(),k=100/st.width,w=r.width*k,h=r.height*k,cx=(r.left-st.left)*k,cy=(r.top-st.top)*k;
+    var draw=seg(t,.4,2),close=eIO(seg(t,2,4.2)),pad=lerp(P.pad,1.4,close);
+    box.style.opacity=seg(t,0,.8);box.style.letterSpacing=lerp(.05,0,close)+'em';
+    setFrame(bars,cx-pad,cy-pad,w+pad*2,h+pad*2,.28,draw)}});
+S9('Out of the box',8,[{id:'out',label:'Escape',min:4,max:40,step:1,val:22}],function(inn,P){
+  var box=boxBlock(inn,BOXTXT.split(' ').map(function(w){return '<span class="w" style="display:inline-block">'+w+'</span>'}).join(' ')),bars=frameBars(inn),ws=[].slice.call(box.querySelectorAll('.w')),cen=null;
+  function measure(){var br=box.getBoundingClientRect();cen=ws.map(function(w){var r=w.getBoundingClientRect();return{x:(r.left+r.width/2-br.left-br.width/2)/br.width*2,y:(r.top+r.height/2-br.top-br.height/2)/br.height*2}})}
+  measure();
+  return function(t){var r0=box.getBoundingClientRect();if(cen===null)measure();ws.forEach(function(w){w.style.transform='none'});
+    var br=box.getBoundingClientRect(),st=inn.getBoundingClientRect(),k=100/st.width,bw=br.width*k,bh=br.height*k,cx=(br.left-st.left)*k,cy=(br.top-st.top)*k,pad=1.6;
+    var draw=seg(t,.2,1.3),go=eIO(seg(t,3,6.2)),back=eIO(seg(t,7.2,8));var g=go*(1-back);
+    setFrame(bars,cx-pad,cy-pad,bw+pad*2,bh+pad*2,.28,draw);
+    bars.forEach(function(b,i){var dx=[0,1,0,-1][i],dy=[-1,0,1,0][i];b.style.opacity=1-g*.9;b.style.translate=(dx*g*P.out*.5)+'cqw '+(dy*g*P.out*.4)+'cqw'});
+    ws.forEach(function(w,i){var c=cen[i],j=rnd(i+2)-.5;w.style.transform='translate('+(c.x*g*P.out*.9+j*g*4).toFixed(2)+'cqw,'+(c.y*g*P.out*.6).toFixed(2)+'cqw) rotate('+(j*g*40).toFixed(1)+'deg)'})}});
+S9('Labels',8,[{id:'fill',label:'Label fill',min:0,max:1,step:.05,val:1}],function(inn,P){
+  var html='I didn’t realize this was such a big problem, but I think it’s unnecessarily bothersome that we try to fit ourselves into <span class="lab">boxes</span>, whether it’s <span class="lab">labels</span>, fitting in with <span class="lab">social norms</span>, or dealing with our own <span class="lab">social conditioning</span>.';
+  var box=boxBlock(inn,html);box.style.textAlignLast='left';box.style.textAlign='left';var labs=[].slice.call(box.querySelectorAll('.lab'));
+  labs.forEach(function(l){l.style.cssText='display:inline-block;border:.2cqw solid var(--mag);padding:0 .35em;margin:0 .05em;border-radius:0;line-height:1.15'});
+  return function(t){box.style.opacity=seg(t,0,.8);labs.forEach(function(l,i){var s=1.2+i*.9,p=eO(seg(t,s,s+.5)),f=seg(t,s+.5,s+1.1)*P.fill,k=1-seg(t,6.4+i*.1,7.4+i*.1);
+      l.style.borderColor='rgba(204,0,140,'+(p*k)+')';l.style.transform='scale('+(.6+.4*p)+')';l.style.background='rgba(204,0,140,'+(f*k)+')';l.style.color=f*k>.5?'var(--gold)':'var(--mag)'})}});
+
+/* ---------- the page ---------- */
+var app=$('#app'),cards=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makeCard(sec,exp,grid){
+  var fig=el('figure','card'),st=el('div','st'),inn=el('div','in'),ctx=el('div','ctx',sec.phrase);st.append(inn,ctx);
+  var cap=el('figcaption','cap'),P={},speed=1,t=0,playing=!still,loop=true,hold=1.3,vis=false,upd=null;
+  cap.append(el('b','',exp.name));var rb=el('button','','Replay');rb.type='button';cap.appendChild(rb);
+  var lp=el('label','chk');var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;lp.append(cb,document.createTextNode('Loop'));cap.appendChild(lp);
+  function slider(label,min,max,step,val,on){var l=el('label'),i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;l.append(document.createTextNode(label),i);i.addEventListener('input',function(){on(+i.value)});cap.appendChild(l)}
+  slider('Speed',.4,1.8,.05,1,function(v){speed=v});
+  exp.params.forEach(function(p){P[p.id]=p.val;slider(p.label,p.min,p.max,p.step,p.val,function(v){P[p.id]=v})});
+  fig.append(st,cap);grid.appendChild(fig);
+  if(exp.opt.ctx===false)ctx.style.display='none';
+  function build(){inn.innerHTML='';inn.removeAttribute('style');upd=exp.build(inn,P)}
+  build();
+  rb.addEventListener('click',function(){t=0;playing=true});cb.addEventListener('change',function(){loop=cb.checked});
+  var card={step:function(dt){if(!vis||!upd)return;if(playing){t+=dt*speed;if(t>=exp.dur+hold){if(loop)t=0;else{t=exp.dur;playing=false}}}upd(Math.min(t,exp.dur))},rebuild:function(){build()}};
+  if(still){t=exp.dur;upd(t)}else upd(0);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(st);else vis=true;
+  cards.push(card);
+}
+function render(){
+  SECTIONS.forEach(function(sec){var s=el('section'),h=el('h2'),q=el('q','',sec.phrase);h.appendChild(q);s.appendChild(h);if(sec.note)s.appendChild(el('p','note',sec.note));var g=el('div','grid');s.appendChild(g);app.appendChild(s);sec.exps.forEach(function(e){makeCard(sec,e,g)})});
+  var last=0;function loop(ts){var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;cards.forEach(function(c){c.step(dt)});requestAnimationFrame(loop)}requestAnimationFrame(loop);
+  addEventListener('resize',function(){cards.forEach(function(c){c.rebuild()})});
+}
+(document.fonts&&document.fonts.load?document.fonts.load('350 20px Gramercy').then(function(){return document.fonts.ready}):Promise.resolve()).then(render,render);
+})();
+</script>

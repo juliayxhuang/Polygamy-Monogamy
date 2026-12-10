@@ -12,16 +12,16 @@
 
   --black: #000000;
   --white: #ffffff;
-  --green: #40AD48;
-  --cyan: #00ADEF;
+  --green: #007E0A;
+  --cyan: #006FC4;
   --yellow: #FFF100;
-  --magenta: #EC008B;
+  --magenta: #CC008C;
   --poly-bg-tbd: var(--yellow);     /* TBD: used on polygamy pages that have no design yet */
   /* Colours taken from the Figma frames (polygamy side) */
   --poly-pink: #f87a9c;             /* Home, nav */
-  --poly-lime: #acd96f;             /* Smorgasbord */
-  --poly-gold: #ebcb41;             /* Coraline */
-  --poly-ice: #b4dbe2;              /* Anja */
+  --poly-lime: #d4ff99;             /* Smorgasbord */
+  --poly-gold: #ffed9d;             /* Coraline */
+  --poly-ice: #dcfbff;              /* Anja */
 }
 
 @font-face { font-family: "Gramercy"; src: url("fonts/ABCGramercySuperfamilyVariableTrial.ttf"); font-style: normal; font-weight: 100 900; }
@@ -90,6 +90,7 @@ html[data-side="poly"] body.bg-ice { background: var(--poly-ice); }
 .stage .t91 { font-size: calc(91 * var(--u)); }
 .stage .t130 { font-size: calc(130 * var(--u)); }
 .stage .col { white-space: normal; width: calc(811 * var(--u)); }
+.stage .col { font-feature-settings: normal; }
 .stage .col p { margin: 0; }
 .stage .col p + p { margin-top: 0; }
 .stage .c-magenta { color: var(--magenta); }
@@ -110,7 +111,7 @@ html[data-side="poly"] body.bg-ice { background: var(--poly-ice); }
 .bord-mark { position: absolute; left: 0; top: 50%; width: 100%; height: 0; }
 .bord-mark span { position: absolute; top: calc(var(--y) * var(--u)); left: calc(50% + var(--x) * var(--u)); font-size: calc(130 * var(--u)); white-space: nowrap; }
 .stage .cat { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); cursor: pointer; transition: transform .7s ease, opacity .5s ease; transform-origin: 50% 50%; }
-.stage .filled, .stage button.filled { color: var(--yellow); }
+.stage .filled, .stage button.filled { color: var(--bord-filled-tbd, #006FC4); }   /* the answered categories in the smorgasbord: blue, not yellow */
 .bord-opts { position: absolute; left: 50%; top: calc(430 * var(--u)); transform: translateX(-50%); width: calc(1100 * var(--u)); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--u)) calc(34 * var(--u)); }
 .bord-opts button { font-size: calc(39 * var(--u)); }
 .stage.zoomed .cat:not(.on), .stage.zoomed .bord-mark { opacity: 0; pointer-events: none; }
@@ -132,7 +133,7 @@ html[data-side="mono"] body.designed-m #turn { padding: 0; }
 .m-menu-btn { position: absolute; left: calc(50% - 90.6 * var(--u)); top: calc(50% - 463 * var(--u)); width: calc(182 * var(--u)); height: calc(131 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; }
 .m-glyph-1 { left: 0; transform: rotate(180deg); }
 .m-glyph-2 { left: calc(85.6 * var(--u)); transform: scaleY(-1); }
-.m-flow { position: relative; padding-top: calc(663 * var(--u)); padding-bottom: calc(300 * var(--u)); }
+.m-flow { position: relative; padding-top: calc(663 * var(--u)); padding-bottom: 0; }
 .m-col { margin-left: calc(50% - 492 * var(--u)); width: calc(985 * var(--u)); font-size: calc(26 * var(--u)); }
 .m-col p { margin: 0; }
 .m-col .pair { margin-bottom: calc(266 * var(--u)); }
@@ -169,8 +170,8 @@ html[data-side="poly"] body.fit #turn { min-height: 0; height: 100dvh; overflow:
 /* Home button and menu icon: fixed to the top of every page (positions from the polygamy Home frame; the monogamy side reuses them) */
 :root { --uw: calc(100vw / 1512); }
 .chrome-bar { position: fixed; top: 0; left: 0; right: 0; height: 0; z-index: 10; }
-.chrome-home { position: absolute; left: calc(33 * var(--uw)); top: calc(44 * var(--uw)); width: calc(274 * var(--uw)); display: block; touch-action: none; cursor: grab; }
-.chrome-home img { display: block; width: 100%; height: auto; }
+.chrome-home { -webkit-user-drag: none; user-select: none; position: absolute; left: calc(33 * var(--uw)); top: calc(44 * var(--uw)); width: calc(274 * var(--uw)); display: block; touch-action: none; cursor: grab; }
+.chrome-home img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .chrome-home-p img { transform: rotate(180deg); }
 .chrome-menu { position: absolute; left: calc(50% + 643 * var(--uw)); top: calc(39 * var(--uw)); width: calc(80 * var(--uw)); height: calc(92 * var(--uw)); padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; color: inherit; font-weight: 400; line-height: normal; font-size: calc(65 * var(--uw)); font-feature-settings: "swsh" 1; }
 .chrome-menu .g { position: absolute; top: 0; }
@@ -193,10 +194,174 @@ html.bord-zoomed .chrome-menu { visibility: hidden; }
 .chrome-menu-m .g2 { left: calc(61 * var(--uw)); width: auto; }
 
 /* Header: sized from the smaller of the window's width and height, so it never balloons on a wide, short window */
-:root { --uw: min(100vw / 1512, 100dvh / 982); --home-w-tbd: 274; --chrome-top-tbd: 44; --chrome-side-tbd: 33; }
+:root { --btn-scale-tbd: 0.7; --bar-h: calc(var(--home-w-tbd) * 0.26022 * var(--uw)); --uw: min(100vw / 1512, 100dvh / 982); --home-w-tbd: 274; --chrome-top-tbd: 20; --chrome-side-tbd: 18; --chrome-right-tbd: 24; --btn-h: calc(var(--bar-h) * var(--btn-scale-tbd)); --btn-top: calc(var(--chrome-top-tbd) * var(--uw) + (var(--bar-h) - var(--btn-h)) / 2); }   /* the buttons are 70% of the home mark and share its centre line */
 .chrome-home { left: calc(var(--chrome-side-tbd) * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); width: calc(var(--home-w-tbd) * var(--uw)); }
-.chrome-menu, .chrome-menu-m { left: auto; right: calc(48 * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); width: auto; height: calc(94 * var(--uw)); padding: 0; font-size: inherit; }
+.chrome-menu, .chrome-menu-m { left: auto; right: calc(var(--chrome-right-tbd) * var(--uw)); top: var(--btn-top); width: auto; height: var(--btn-h); padding: 0; font-size: inherit; }
 .chrome-menu img { display: block; height: 100%; width: auto; }
-.chrome-close { position: absolute; right: calc(48 * var(--uw)); top: calc(var(--chrome-top-tbd) * var(--uw)); height: calc(94 * var(--uw)); display: flex; align-items: center; justify-content: center; }
-.chrome-close-p { width: calc(65 * var(--uw)); font-size: calc(91 * var(--u)); }
-.chrome-close-m { font-size: calc(65 * var(--u)); }
+.chrome-close { position: absolute; right: calc(var(--chrome-right-tbd) * var(--uw)); top: var(--btn-top); height: var(--btn-h); display: flex; align-items: center; justify-content: center; }
+.chrome-close-p { width: calc(var(--btn-h) * 1.331); font-size: calc(95 * var(--btn-scale-tbd) * var(--uw)); }
+.chrome-close-m { font-size: calc(65 * var(--u)); right: calc(var(--chrome-right-tbd) * var(--uw)); }
+
+/* interview flow: blocks stacked with one equal gap, special type treatments (Coraline) */
+.stage .grp { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w, 811) * var(--u)); margin: 0; font-feature-settings: normal; }
+.stage .grp p { margin: 0; }
+.stage .grp .rel { position: absolute; left: calc(var(--rx) * var(--u)); top: calc(var(--ry) * var(--u)); white-space: nowrap; }
+.stage .grp .big39 { position: absolute; left: 0; top: 0; width: calc(514 * var(--u)); font-size: calc(39 * var(--u)); line-height: 1.05; text-wrap: wrap; }
+.stage .grp .quote { font-size: calc(130 * var(--u)); font-feature-settings: "ss05" 1; line-height: normal; }
+.stage .grp .ring { position: absolute; left: calc(299 * var(--u)); top: calc(180 * var(--u)); width: calc(220 * var(--u)); height: calc(220 * var(--u)); overflow: visible; }
+.stage .grp .ring text { font-size: 26px; fill: currentColor; font-family: inherit; font-weight: 400; }
+.stage .grp .after-ring { margin-top: calc(283 * var(--u)); }
+.stage .grp.closing { text-align: center; line-height: 1.1; white-space: normal; }
+.stage .swirl { position: relative; height: calc(var(--swirl-h-tbd, 760) * var(--u)); }
+.stage .swirl span { position: absolute; left: 0; top: 0; display: inline-block; white-space: pre; will-change: transform, opacity; line-height: normal; }
+.stage .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stage[data-flow] { overflow: clip; }
+
+.stage .swirl { height: calc(var(--swirl-h-tbd, 430) * var(--u)); }
+.stage .swirl span { font-size: calc(var(--swirl-fs-tbd, 52) * var(--u)); }
+.stage .grp .after-swirl { margin-top: calc(var(--after-swirl-tbd, 240) * var(--u)); }
+.stage .grp .boxed { text-align: justify; text-align-last: justify; hyphens: none; }
+.stage .grp .oq, .stage .grp .cq { font-size: 2em; line-height: 0; font-feature-settings: "ss05" 1; vertical-align: -0.4em; }
+.stage .grp .oq, .stage .grp .cq { display: inline-block; width: 0; overflow: visible; white-space: nowrap; }
+.stage .grp .oq { direction: rtl; margin-left: -0.06em; }
+.stage .grp .cq { letter-spacing: var(--quote-chain-spacing-tbd, -0.1em); margin-left: 0.04em; }
+
+.chrome-nav-p canvas.nav-tile { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.chrome-nav-p .abs, .chrome-nav-p .chrome-close { z-index: 1; }
+
+/* two interviews on one page: each keeps its own ground */
+html[data-side="poly"] .stage.s-ice { background: var(--poly-ice); }
+html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
+/* the ring sweeps in with the scroll (interview.js sets --a) */
+.stage .grp .ring { -webkit-mask-image: conic-gradient(#000 var(--a, 360deg), transparent 0); mask-image: conic-gradient(#000 var(--a, 360deg), transparent 0); }
+
+/* no orphans: the browser balances the last lines of paragraphs. Any manual <br data-manual="..."> is listed in the notes. */
+.stage .col p, .stage .grp p, .m-col p { text-wrap: pretty; }
+.stage .grp .boxed { text-wrap: wrap; }
+/* "grow": the letters grow in one after another as you scroll */
+.stage .grp .gl { transform-origin: 0% 100%; }
+
+.stage .grp p.lead-in { text-wrap: wrap; }   /* its last line is short on purpose: the big sentence continues on from it */
+
+/* About: the text centred on the page, body size, black */
+.stage .about-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(811 * var(--u)); margin: 0; text-align: center; font-size: calc(26 * var(--u)); line-height: normal; font-feature-settings: normal; color: #000; }
+.stage .about-text p { margin: 0 0 calc(38 * var(--u)); text-wrap: pretty; }
+.stage .about-text p:last-child { margin-bottom: 0; }
+
+/* "current culture": the letters that travel */
+.stage .cc-lane { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
+.stage .cc-let { position: absolute; left: 0; top: 0; white-space: pre; line-height: normal; font-size: calc(26 * var(--u)); color: var(--magenta); font-feature-settings: normal; will-change: transform; pointer-events: none; z-index: 2; opacity: 0; }
+
+/* the ornament that writes itself in on hover (monogamy) */
+.chrome-bar { --u: var(--uw); }
+.orn { position: absolute; left: 50%; width: calc(150.59 * var(--u)); height: auto; transform: translateX(-50%); pointer-events: none; overflow: visible; z-index: 3; }
+.orn-above { top: calc(-27 * var(--u)); }
+.orn-below { top: calc(100% + 4 * var(--u)); transform: translateX(-50%) scaleY(-1); }   /* below a word the ornament is turned over, so it still points away from the word */
+
+/* Back to top, at the end of each interview. The upside-down heart appears on hover. */
+.stage .btt { font-size: calc(26 * var(--u)); line-height: normal; color: #000; text-decoration: none; white-space: nowrap; position: relative; display: inline-block; cursor: pointer; }
+.stage > .btt { position: absolute; left: 50%; bottom: calc(60 * var(--u)); transform: translateX(-50%); }
+.stage .btt .h { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) rotate(180deg); font-size: calc(26 * var(--u)); line-height: 1; opacity: 0; transition: opacity .25s linear; }
+.stage .btt:hover .h, .stage .btt:focus-visible .h { opacity: 1; }
+.stage .btt-wrap { text-align: center; padding: calc(var(--btt-gap-tbd, 150) * var(--u)) 0 calc(90 * var(--u)); }   /* the gap between the last answer and Back to top */
+.m .stage .btt { font-feature-settings: normal; }   /* monogamy: no swash */
+
+/* polygamy menu, from the Figma: the long words are built from separate glyphs, each placed by hand */
+.chrome-nav-p { font-weight: 350; font-variation-settings: "opsz" 12; }
+.chrome-nav .glyphs { display: contents; cursor: pointer; }   /* no box of its own: the glyphs are placed against the whole menu page, and are themselves the link */
+.chrome-nav .g { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); font-size: calc(130 * var(--u)); line-height: normal; white-space: nowrap; margin: 0; font-feature-settings: normal; z-index: 1; display: block; }
+.chrome-nav .g.disp { font-variation-settings: "opsz" 72; }
+.chrome-nav .g.it { font-style: italic; }
+.chrome-nav .g.s6 { font-feature-settings: "ss06" 1; }
+.chrome-nav .g.s64 { font-feature-settings: "ss06" 1, "ss04" 1, "onum" 1, "pnum" 1; }
+.chrome-nav .g.r { transform: rotate(180deg); }
+.chrome-nav .g.mir { transform: scaleX(-1); }
+
+/* Nav bar: the heart (the flip button) on the left, the home mark in the middle, the menu button on the right. All three are the home mark's height. */
+.chrome-home { left: 50%; transform: translateX(-50%); }
+.chrome-heart { position: absolute; left: calc(var(--chrome-side-tbd) * var(--uw)); top: var(--btn-top); width: calc(var(--btn-h) * 1.1327); height: var(--btn-h); padding: 0; border: 0; background: none; color: #000; cursor: pointer; font-family: inherit; font-weight: 350; font-variation-settings: "opsz" 12; font-feature-settings: "ss06" 1, "ss04" 1, "onum" 1, "pnum" 1; font-size: calc(var(--btn-h) / 0.701); line-height: 1; overflow: visible; transition: color .3s linear; }
+.chrome-heart span { position: absolute; left: 0; top: 0; display: block; line-height: 1; white-space: nowrap; transform: translate(-0.0346em, -0.151em); }   /* the drawn heart, not its text box, sits in the button's box */
+.chrome-heart-m .b { opacity: 0; transition: opacity .25s linear; }
+.chrome-heart-m:hover .b, .chrome-heart-m:focus-visible .b { opacity: 1; }
+
+/* one "current culture" at a time: once the travelling letters are in place, the word in the answer is see-through */
+.stage .cc-src.cc-ready, .stage .ori.cc-ready { color: transparent; }
+.s-ice .cc-let { color: var(--green); }
+/* "it's not a secret.": the letters are separate so each can come down; they stay in the line, only their height changes */
+.stage .qch { position: relative; display: inline; }
+
+/* "grow", as in the Figma: big letters stepping down the page, each bigger than the last */
+.stage .grp .gl-disp { font-variation-settings: "opsz" 72; font-feature-settings: "ss06" 1; }
+.stage .grp .gl-rot { transform-origin: 50% 50%; }
+
+/* ---- Coraline: hookup curve, turning cube, spiral, "you can't rely" pull quote, "I'm into" reveal (interview.js drives them) ---- */
+.stage .hk-line { padding-bottom: calc(var(--hk-room-tbd, 110) * var(--u)); }
+.stage .hk { position: relative; display: inline-block; width: 0; height: 0; margin-left: calc(16 * var(--u)); }
+.stage .hk .hkl { position: absolute; left: 0; top: 0; white-space: pre; transform-origin: 0 80%; will-change: transform; }
+.stage .cube-wrap { position: relative; height: calc(var(--cube-h-tbd, 300) * var(--u)); perspective: calc(1100 * var(--u)); margin-top: calc(40 * var(--u)); }
+.stage .cube { position: absolute; left: 50%; top: 50%; width: calc(var(--cube-w-tbd, 460) * var(--u)); height: calc(var(--cube-d-tbd, 190) * var(--u)); margin: calc(var(--cube-d-tbd, 190) * var(--u) / -2) 0 0 calc(var(--cube-w-tbd, 460) * var(--u) / -2); transform-style: preserve-3d; }
+.stage .cube-face { position: absolute; inset: 0; display: grid; place-items: center; border: calc(5 * var(--u)) solid var(--magenta); font-size: calc(58 * var(--u)); line-height: 1; color: var(--magenta); backface-visibility: hidden; }
+.stage .grp .spiral { position: relative; height: calc(var(--spiral-h-tbd, 520) * var(--u)); margin-top: calc(18 * var(--u)); font-size: calc(65 * var(--u)); line-height: 1; }
+.stage .spiral .sp-in { position: absolute; left: calc(400 * var(--u)); top: 50%; width: 0; height: 0; transform-origin: 0 0; }
+.stage .spiral .sp-l, .stage .spiral .sp-c { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform, opacity; }
+.stage .grp .after-ring { margin-top: calc(var(--after-ring-tbd, 130) * var(--u)); }
+.stage .grp .pq2 { text-wrap: wrap; white-space: normal; width: 100%; }
+.stage .grp .pq2 + .qclose { white-space: nowrap; }
+.stage .grp .qopen { left: auto; right: 100%; direction: rtl; margin-right: calc(12 * var(--u)); }
+.stage .grp .big39 .bw { display: inline-block; white-space: nowrap; }
+.stage .grp .big39 .bl { display: inline-block; will-change: transform, opacity; }
+
+.stage .grp .qin { display: inline-block; line-height: 0; vertical-align: -.25em; }
+.stage .grp .pq-line { white-space: nowrap; text-align: center; }
+.stage .hk-line .ext { display: inline; }
+
+/* "who holds the P O W E R" (Figma 20054:2777): five big glyphs across the page; they fall in heavy as you scroll (interview.js) */
+.stage .grp .pw { position: relative; height: calc(var(--pw-h-tbd, 500) * var(--u)); }
+.stage .grp .pw .pw-g { font-size: calc(208 * var(--u)); line-height: normal; transform-origin: 50% 100%; will-change: transform, opacity; font-feature-settings: normal; }
+.stage .grp .pw .pw-ss { font-feature-settings: "ss06" 1; }
+.stage .grp .pw .pw-disp { font-variation-settings: "opsz" 72; font-feature-settings: "ss06" 1; }
+.stage .grp .pw .pw-it { font-style: italic; }
+.stage .grp .pw .pw-rot { transform-origin: 50% 50%; }
+
+/* monogamy Close: the "o" becomes a heart on hover (TBD: --close-heart-scale-tbd); chrome.js blends the o into the heart (MORPH_MS, MORPH_BLUR) */
+.chrome-close-m .cl-o { position: relative; display: inline-block; }
+.chrome-close-m .cl-o .hh { position: absolute; left: 50%; top: .713em; font-size: var(--close-heart-scale-tbd, .6em); opacity: 0; transform: translateX(-50%); }   /* .6em makes the heart as wide as the o, and top lines its baseline up with Close's */
+
+/* "Intimacy," and "Jealousy:" (Figma 20058:2873): big glyph words, with the answer carrying on from the last glyph; "end." falls */
+.stage .grp .rel-p { white-space: normal; width: calc(811 * var(--u)); text-wrap: wrap; }
+.stage .grp .iw { font-size: calc(208 * var(--u)); line-height: normal; font-feature-settings: "ss06" 1; transform-origin: 50% 90%; will-change: transform, opacity; }
+.stage .grp .iw-it { font-style: italic; }
+.stage .grp .iw-s5 { font-feature-settings: "ss05" 1, "ss06" 1; }
+.stage .grp .iw-disp { font-variation-settings: "opsz" 72; }
+.stage .grp .iw-rot { transform-origin: 50% 50%; }
+.stage .fl { display: inline-block; will-change: transform; }
+.stage .fall { white-space: nowrap; }
+.stage { isolation: isolate; }   /* the swirl's letters carry high z-indexes: they must not climb over the menu page */
+.stage .grp .fall-room { height: calc(var(--fall-room-tbd, 100) * var(--u)); }
+
+/* last answer (Figma 20062:2995): "ourselves into boxes," turn into the three missing sides of a box */
+.stage .grp .bx { transform-origin: 0 0; transform: rotate(calc(var(--r) * 1deg)); line-height: normal; }
+
+/* ---- Anja's moments (interview.js drives them) ---- */
+.stage .grp .rt-l, .stage .grp .pers, .stage .grp .hand-i { font-weight: 350; }   /* Gramercy Book, as in the frames */
+.stage .grp .rt-l { position: absolute; left: 0; top: 0; white-space: pre; line-height: 1; will-change: transform, opacity; opacity: 0; }
+.stage .grp .pers { font-size: calc(130 * var(--u)); line-height: 1; opacity: 0; transform: translate(-50%, -50%); white-space: nowrap; }
+.stage .grp .hand { width: 0; height: 0; opacity: 0; }
+.stage .grp .hand-i { position: absolute; left: 0; top: -.5em; font-size: calc(39 * var(--u)); line-height: 1; white-space: nowrap; transform-origin: 0 .5em; will-change: transform; transform: rotate(var(--a0, 0deg)); }
+.stage .ori-let { z-index: 2; }
+.stage .grp .bt-c { white-space: nowrap; }
+.stage .grp .qdraw { display: block; width: calc(var(--qw, 600) * var(--u)); height: calc(188 * var(--u)); line-height: 0; }
+.stage .grp .qdraw svg { display: block; overflow: hidden; }
+.stage .grp .qdraw-l { left: auto; right: 100%; }
+.stage .grp .brew { display: inline; }
+.stage .grp .pq-line { text-wrap: nowrap; }
+.stage .grp .pq { font-feature-settings: "ss05" 1; }   /* every big pull quote: the alternate punctuation */
+.stage .grp .pq-dlig { font-feature-settings: "dlig" 1, "ss05" 1; font-variant-ligatures: discretionary-ligatures common-ligatures; }
+.stage .grp .ss5 { font-feature-settings: "ss05" 1; }
+.stage .grp .pq-dlig { font-size: calc(var(--pq-fs-tbd, 62) * var(--u)); font-weight: 350; font-variation-settings: "opsz" 12; }   /* Gramercy Book with the frames letter-spacing; TBD size: Book is wider than the frame renders it, so it is set a little smaller to end where the frames line ends */
+
+/* letters that sit on a circle or a spiral turn about their own top-left corner, so the translate(-50%,-50%) that follows puts their centre exactly on the path */
+.stage .grp .rt-l, .stage .spiral .sp-l, .stage .spiral .sp-c, .stage .cc-let { transform-origin: 0 0; }
+.stage .grp .qdraw-l { margin-right: calc(8 * var(--u)); }
+.stage .grp .fall-room2 { height: calc(var(--fall-room2-tbd, 50) * var(--u)); }
