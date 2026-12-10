@@ -527,9 +527,6 @@ html:not(.pm-laid) .stage[data-flow] { visibility: hidden; }
 #m-bord .bord-opts button { font-size: calc(26 * var(--u)); }
 #m-bord .bord-opts .note { font-size: calc(22 * var(--u)); }
 @media (hover: hover) {
-  #m-bord .cat:not(.on):hover, #m-bord .cat:not(.on):focus-visible,
-  #m-bord .bord-opts button:hover, #m-bord .bord-opts button:focus-visible,
-  #m-bord .bord-notes button:hover, #m-bord .bord-notes button:focus-visible,
   #m-bord .bord-close:hover, #m-bord .bord-close:focus-visible,
   #m-bord .bord-help:hover, #m-bord .bord-help:focus-visible,
   #m-bord .bord-share:hover, #m-bord .bord-share:focus-visible,
@@ -558,3 +555,39 @@ html:not(.pm-laid) .stage[data-flow] { visibility: hidden; }
 #m-bord.info .cat, #m-bord.info .bord-mark, #m-bord.info .bord-help, #m-bord.info .bord-share, #m-bord.info .bord-share-menu { opacity: 0; pointer-events: none; }
 html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { display: none !important; }
 #m-bord .cat.on { font-style: italic; }   /* the category name in the middle of its page: Book Italic */
+
+/* no hover effects on phones */
+@media (max-width: 760px), (hover: none) {
+  .stage .btt:hover .h, .stage .btt:focus-visible .h, .chrome-heart-m:hover .b, .chrome-heart-m:focus-visible .b { opacity: 0; }
+  #m-bord .bord-close:hover, #m-bord .bord-help:hover, #m-bord .bord-share:hover, #m-bord .bord-share-menu button:hover { font-style: normal; }
+}
+
+@media (max-width: 760px) {
+  /* chains of quote marks run edge to edge, both rows, both ends */
+  .stage[data-flow] .grp > .qdraw-l, .stage[data-flow] .grp > .qdraw:not(.qdraw-l) { margin-left: calc(-1 * var(--gm)); width: calc(100% + 2 * var(--gm)) !important; }
+  /* centred text: the line under a ring, and the big pull quotes */
+  .stage[data-flow] .grp > .rel.t65:not(.pq) { text-align: center; }
+  .stage[data-flow] .grp:has(> .pq-dlig), .stage[data-flow] .grp:has(> .rel.pq) { text-align: center; }
+  .stage[data-flow] .grp:has(> .pq-dlig) .pq-dlig { text-align: center; }
+}
+@media (max-width: 760px) { .stage[data-flow] .grp:has(> .rel.pq) { width: calc(811 * var(--u)); } }   /* full width, so the quote centres on the screen */
+
+/* Monogamy smorgasbord on a phone: bigger bottom buttons and export items, "<" for Back, and the "?" page as one column of readable text */
+@media (max-width: 760px) {
+  #m-bord .bord-help.t { font-size: var(--bord-help-m-tbd, 40px); }
+  #m-bord .bord-share span { font-size: var(--bord-help-m-tbd, 40px); }
+  #m-bord .bord-share-menu button.t { font-size: var(--bord-export-m-tbd, 22px); line-height: 1.5; }
+  #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); }
+  #m-bord .bord-info { --pm: var(--gutter-mono-m-tbd, 20px); }
+  #m-bord .bm-page { height: auto; padding: 120px var(--pm) 90px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+  #m-bord .bm-title { position: relative; left: auto; top: auto; transform: none; white-space: normal; text-wrap: balance; font-size: var(--bord-info-title-m-tbd, 24px); text-align: center; }
+  #m-bord .bm-title .orn { top: -42px; width: 110px; }
+  #m-bord .bm-intro, #m-bord .bm-how { position: static; width: 100%; font-size: var(--bord-info-text-m-tbd, 17px); line-height: 1.35; }
+  #m-bord .bm-how { max-width: 340px; }
+  #m-bord .bord-info ol { padding-left: 28px; }
+}
+@media (max-width: 760px) {   /* mark, line, mark read as one centred line, like the brewing quote */
+  .stage[data-flow] .grp:has(> .rel.pq) > .rel { position: static; display: inline; }
+  .stage[data-flow] .grp:has(> .rel.pq) .quote { font-size: calc(130 * var(--u)); display: inline-block; line-height: 0; vertical-align: -.25em; letter-spacing: -.05em; }
+  .stage[data-flow] .grp:has(> .rel.pq) .pq { line-height: 1; white-space: normal; text-wrap: balance; }
+}

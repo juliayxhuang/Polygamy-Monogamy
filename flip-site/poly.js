@@ -108,6 +108,7 @@
 
   const opts = stage.querySelector(".bord-opts"), notes = stage.querySelector(".bord-notes"), close = stage.querySelector(".bord-close");
   let open = null, active = null;
+  if (mono) { const mq = matchMedia("(max-width: 760px)"), setBack = () => { close.textContent = mq.matches ? "<" : "Back"; close.setAttribute("aria-label", "Back"); }; setBack(); mq.addEventListener("change", setBack); }   // on a phone, Back is a "<"
 
   function paintOptions() {
     const k = open.dataset.cat;

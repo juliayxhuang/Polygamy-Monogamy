@@ -29,7 +29,7 @@
 
   /* On a phone the menu page is re-arranged to fill the screen: the scale is set in CSS (--nav-canvas-m-tbd); here each group of words is moved so the groups are spread down the page.
      The original positions are kept, so on a wide window everything goes back to the design. */
-  const NAV_CANVAS = 830, phoneMQ = matchMedia("(max-width: 760px)");
+  const NAV_CANVAS = 830, phoneMQ = matchMedia("(max-width: 760px)"), noHover = matchMedia("(max-width: 760px), (hover: none)");   // no hover effects on phones
   function layoutNavPhone(nav) {
     if (!nav) return;
     [].forEach.call(nav.querySelectorAll(".g, a.abs, a.abs-c"), e => {
@@ -45,9 +45,17 @@
       cl.forEach(c => { let l = 1e9, r = -1e9, t = 1e9, b = -1e9; c.els.forEach(e => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); }); c.cx0 = ((l + r) / 2 - nr.left - w / 2) / u; c.top0 = (t - nr.top) / u; c.h = (b - t) / u; });
       const TOP = 190, BOT = 100, gap = Math.max(20, (Hu - TOP - BOT - cl.reduce((s, c) => s + c.h, 0)) / (cl.length - 1)); let y = TOP;
       cl.forEach(c => { const dx = c.cx - c.cx0, dy = y - c.top0; y += c.h + gap; c.els.forEach(e => { e.style.setProperty("--x", (parseFloat(e.dataset.ox) + dx).toFixed(1)); e.style.setProperty("--y", (parseFloat(e.dataset.oy) + dy).toFixed(1)); }); });
+      /* "Interviews" and the two names keep a margin from the screen edges: the word moves in from the left, the names in from the right (TBD: NAV_EDGE_PX) */
+      const NAV_EDGE_PX = 12, ng = [].slice.call(gl[0].querySelectorAll(".g"));
+      const left = Math.min.apply(null, ng.map(e => e.getBoundingClientRect().left)) - nr.left, right = Math.max.apply(null, names.map(e => e.getBoundingClientRect().right)) - nr.left;
+      const mv = (els, dpx) => els.forEach(e => e.style.setProperty("--x", (parseFloat(e.style.getPropertyValue("--x")) + dpx / u).toFixed(1)));
+      if (left < NAV_EDGE_PX) mv(ng, NAV_EDGE_PX - left);
+      if (right > w - NAV_EDGE_PX) mv(names, (w - NAV_EDGE_PX) - right);
     } else {
-      const items = [].slice.call(nav.querySelectorAll("a.abs-c")), y0 = 150, span = Math.max(300, Hu - 150 - 130), oy = items.map(e => parseFloat(e.dataset.oy)), lo = Math.min.apply(null, oy), hi = Math.max.apply(null, oy);
-      items.forEach((e, i) => e.style.setProperty("--y", (y0 + (oy[i] - lo) * span / (hi - lo)).toFixed(1)));
+      const items = [].slice.call(nav.querySelectorAll("a.abs-c")), y0 = 140, span = Math.max(300, Hu - 140 - 215), oy = items.map(e => parseFloat(e.dataset.oy)), lo = Math.min.apply(null, oy), hi = Math.max.apply(null, oy);
+      const ys = oy.map(v => y0 + (v - lo) * span / (hi - lo));
+      if (ys.length > 2) ys[2] -= 0.22 * (ys[2] - ys[1]);   // Aiden and Louis sit a little closer together (TBD)
+      items.forEach((e, i) => e.style.setProperty("--y", ys[i].toFixed(1)));
     }
   }
   document.querySelectorAll(".chrome-menu").forEach(b => b.addEventListener("click", () => { document.querySelectorAll(".chrome-nav").forEach(n => { n.hidden = false; layoutNavPhone(n); }); if (window.pmNavOpen) window.pmNavOpen(document.querySelector(".chrome-nav-p")); }));
@@ -93,7 +101,7 @@
     o.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;clip-path:" + HIDE;
     btn.style.position = "absolute"; btn.appendChild(o);
     let a = null;
-    btn.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
+    btn.addEventListener("pointerenter", () => { if (still || noHover.matches) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
     btn.addEventListener("pointerleave", () => { if (a) { a.cancel(); a = null; } });
   });
 
@@ -102,7 +110,7 @@
     const o = make(); o.setAttribute("aria-hidden", "true");
     o.style.cssText += ";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:" + HIDE; btn.appendChild(o);
     let a = null;
-    const on = () => { if (still) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); }, off = () => { if (a) { a.cancel(); a = null; } };
+    const on = () => { if (still || noHover.matches) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); }, off = () => { if (a) { a.cancel(); a = null; } };
     btn.addEventListener("pointerenter", on); btn.addEventListener("pointerleave", off); btn.addEventListener("focus", on); btn.addEventListener("blur", off);
   };
   const centred = btn => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = (getComputedStyle(btn).display === "grid" ? "display:grid;place-items:center" : "display:flex;align-items:center;justify-content:center") + ";line-height:inherit"; return o; };   // laid out the same way as the button itself, so the blue copy sits exactly on the black one
@@ -114,7 +122,7 @@
   document.querySelectorAll(".chrome-nav a").forEach(link => {
     if (link.classList.contains("glyphs")) {   // the big word is made of separate glyphs: they change colour one after another, left to right
       const gs = [].slice.call(link.querySelectorAll(".g")).sort((a, b) => a.offsetLeft - b.offsetLeft);
-      link.addEventListener("pointerenter", () => { if (still) return; const col = rand3(); gs.forEach((s, i) => { s.style.transition = "color .3s linear " + (i * 45) + "ms"; s.style.color = col; }); });
+      link.addEventListener("pointerenter", () => { if (still || noHover.matches) return; const col = rand3(); gs.forEach((s, i) => { s.style.transition = "color .3s linear " + (i * 45) + "ms"; s.style.color = col; }); });
       link.addEventListener("pointerleave", () => { gs.forEach(s => { s.style.transition = "color .2s linear"; s.style.color = ""; }); });
       return;
     }
@@ -124,7 +132,7 @@
     o.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;white-space:nowrap;pointer-events:none;clip-path:" + HIDE + (mono ? ";background:#000;color:#fff" : "");
     link.appendChild(o);
     let a = null;
-    link.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); if (!mono) o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
+    link.addEventListener("pointerenter", () => { if (still || noHover.matches) return; if (a) a.cancel(); if (!mono) o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
     link.addEventListener("pointerleave", () => { if (a) { a.cancel(); a = null; } });
   });
 
@@ -139,7 +147,7 @@
     a.appendChild(svg);
     let anims = [];
     a.addEventListener("pointerenter", () => {
-      if (still) return;
+      if (still || noHover.matches) return;
       anims.forEach(x => x.cancel()); anims = [];
       const col = poly ? rand3() : "#000";
       img.style.opacity = "0"; svg.style.opacity = "1";
@@ -181,7 +189,7 @@
     btn.innerHTML = '<span aria-hidden="true">Cl<span class="cl-o"><span class="o">o</span><span class="hh">♥</span></span>se</span>';
     melt(btn, btn.querySelector(".cl-o"));
   });
-  document.querySelectorAll(".dinamo-m").forEach(a => { if (window.pmOrnament) pmOrnament.attach(a, "below"); });   // the link to ABC Dinamo: the ornament writes itself in underneath on hover
+  document.querySelectorAll(".dinamo-m").forEach(a => { if (window.pmOrnament) { pmOrnament.attach(a, "below"); if (noHover.matches) pmOrnament.pin(a, true); } });   // on a phone the ornament is simply there under the link   // the link to ABC Dinamo: the ornament writes itself in underneath on hover
   document.querySelectorAll(".dinamo-p").forEach(a => {   // polygamy: it changes colour on hover, by the same rule as the rest
     a.addEventListener("pointerenter", () => { a.style.color = pick(a); }); a.addEventListener("pointerleave", () => { a.style.color = ""; });
     a.addEventListener("focus", () => { a.style.color = pick(a); }); a.addEventListener("blur", () => { a.style.color = ""; });
@@ -189,7 +197,7 @@
 
   /* The heart is the flip button. Polygamy: it changes colour on hover, by the same rule as the rest. Monogamy: the outline fills in. */
   document.querySelectorAll(".chrome-heart-p").forEach(b => {
-    b.addEventListener("pointerenter", () => { if (!still) b.style.color = rand3(); });
+    b.addEventListener("pointerenter", () => { if (!still && !noHover.matches) b.style.color = rand3(); });
     b.addEventListener("pointerleave", () => { b.style.color = ""; });
   });
 })();

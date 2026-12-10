@@ -344,11 +344,13 @@
       var u = U(); if (!(u > 0)) return;
       var g = bxEls[0].closest(".grp"), gr = g.getBoundingClientRect(), pe = g.querySelector("p.rel-p"), tn = pe && pe.firstChild; if (!tn || tn.nodeType !== 3) return;
       var rg = document.createRange(); rg.setStart(tn, tn.length - 1); rg.setEnd(tn, tn.length); var lr = rg.getBoundingClientRect();
-      var sx = (lr.right - gr.left) / u + 7, sy = (lr.top - gr.top) / u, p = prog(g, .5, .75);
+      var sx = (lr.right - gr.left) / u + 7, sy = (lr.top - gr.top) / u, p = prog(g, phone.matches ? .3 : .5, phone.matches ? .9 : .75);
+      var fs = parseFloat(getComputedStyle(bxEls[0]).fontSize) / (26 * u) || 1;
       BX_ORDER.forEach(function (k, n) {
         var el = bxEls[k], rx = parseFloat(el.style.getPropertyValue("--rx")), ry = parseFloat(el.style.getPropertyValue("--ry")), r = parseFloat(el.style.getPropertyValue("--r"));
         var t = seg(p, n * .3, n * .3 + .4), e = t * t * (3 - 2 * t);
-        el.style.transform = "translate(" + ((sx - rx) * (1 - e) * u).toFixed(1) + "px," + ((sy - ry) * (1 - e) * u).toFixed(1) + "px) rotate(" + (r * e).toFixed(1) + "deg)";
+        var ex = rx * (fs - 1), ey = ry * (fs - 1);   // the box is drawn for 26-unit type: on a phone the type is bigger, so the whole box grows with it and its sides stay joined
+        el.style.transform = "translate(" + (((sx - rx) * (1 - e) + ex * e) * u).toFixed(1) + "px," + (((sy - ry) * (1 - e) + ey * e) * u).toFixed(1) + "px) rotate(" + (r * e).toFixed(1) + "deg)";
         sx += el.offsetWidth / u + 7;
       });
     }
