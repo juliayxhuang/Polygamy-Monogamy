@@ -18,7 +18,7 @@
   --magenta: #CC008C;
   --poly-bg-tbd: var(--yellow);     /* TBD: used on polygamy pages that have no design yet */
   /* Colours taken from the Figma frames (polygamy side) */
-  --poly-pink: #f87a9c;             /* Home, nav */
+  --poly-pink: #FFB6CA;             /* Home, nav */
   --poly-lime: #d4ff99;             /* Smorgasbord */
   --poly-gold: #ffed9d;             /* Coraline */
   --poly-ice: #dcfbff;              /* Anja */
@@ -115,7 +115,8 @@ html[data-side="poly"] body.bg-ice { background: var(--poly-ice); }
 .bord-opts { position: absolute; left: 50%; top: calc(430 * var(--u)); transform: translateX(-50%); width: calc(1100 * var(--u)); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--u)) calc(34 * var(--u)); }
 .bord-opts button { font-size: calc(39 * var(--u)); }
 .stage.zoomed .cat:not(.on), .stage.zoomed .bord-mark { opacity: 0; pointer-events: none; }
-.bord-close { position: absolute; left: calc(50% + 607 * var(--u)); top: calc(21 * var(--u)); font-size: calc(91 * var(--u)); cursor: pointer; }
+.bord-close { position: fixed; right: calc((var(--chrome-right-tbd) + var(--back-inset-tbd, 28)) * var(--uw)); top: var(--btn-top); height: var(--btn-h); width: calc(var(--btn-h) * 1.331); display: flex; align-items: center; justify-content: center; font-size: calc(39 * var(--uw)); line-height: 1; cursor: pointer; white-space: nowrap; z-index: 11; }   /* the same box the menu button sits in */
+.bord-close[hidden] { display: none; }
 
 /* Flip button on the designed polygamy pages (not in the Figma frames: kept so the page can be turned back) */
 .flip-p { position: fixed; left: var(--space-tbd); bottom: var(--space-tbd); z-index: 5; }
@@ -144,11 +145,10 @@ html[data-side="mono"] body.designed-m #turn { padding: 0; }
 /* Smorgasbord: notations, save, print, share */
 .bord-notes { position: absolute; left: 50%; top: calc(800 * var(--u)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(14 * var(--u)) calc(34 * var(--u)); width: calc(1100 * var(--u)); font-size: calc(26 * var(--u)); }
 .bord-opts .note { display: block; font-size: calc(26 * var(--u)); text-align: center; }
-.bord-tools { position: fixed; right: var(--space-tbd); bottom: var(--space-tbd); z-index: 5; display: flex; gap: var(--space-tbd); }
 #bord-print { display: none; }
 @media print {
   body.bg-lime { background: var(--white) !important; }
-  #turn, .flip-p, .bord-tools { display: none !important; }
+  #turn, .flip-p { display: none !important; }
   #bord-print { display: block; color: var(--black); font-size: var(--size-body); }
   #bord-print h2, #bord-print p { margin: 0 0 .5em; }
 }
@@ -164,8 +164,7 @@ html[data-side="poly"] body.fit #turn { min-height: 0; height: 100dvh; overflow:
 .stage-fit .bord-notes { top: calc(880 * var(--u)); }
 .stage-fit .bord-notes button { font-size: calc(26 * var(--u)); }
 .stage-fit .bord-opts .note { font-size: calc(22 * var(--u)); }
-.flip-p, .bord-tools button { font-size: max(9px, calc(13 * var(--ux))); padding: .15em .5em; }
-.bord-tools { gap: calc(8 * var(--ux)); }
+.flip-p { font-size: max(9px, calc(13 * var(--ux))); padding: .15em .5em; }
 
 /* Home button and menu icon: fixed to the top of every page (positions from the polygamy Home frame; the monogamy side reuses them) */
 :root { --uw: calc(100vw / 1512); }
@@ -245,7 +244,7 @@ html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
 .stage .grp p.lead-in { text-wrap: wrap; }   /* its last line is short on purpose: the big sentence continues on from it */
 
 /* About: the text centred on the page, body size, black */
-.stage .about-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(811 * var(--u)); margin: 0; text-align: center; font-size: calc(26 * var(--u)); line-height: normal; font-feature-settings: normal; color: #000; }
+.stage .about-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--about-w-tbd, 740) * var(--u)); margin: 0; text-align: center; font-size: calc(26 * var(--u)); line-height: normal; font-feature-settings: normal; color: #000; }   /* TBD: the paragraphs run 7-9 words a line */
 .stage .about-text p { margin: 0 0 calc(38 * var(--u)); text-wrap: pretty; }
 .stage .about-text p:last-child { margin-bottom: 0; }
 
@@ -325,8 +324,8 @@ html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
 .stage .grp .pw .pw-rot { transform-origin: 50% 50%; }
 
 /* monogamy Close: the "o" becomes a heart on hover (TBD: --close-heart-scale-tbd); chrome.js blends the o into the heart (MORPH_MS, MORPH_BLUR) */
-.chrome-close-m .cl-o { position: relative; display: inline-block; }
-.chrome-close-m .cl-o .hh { position: absolute; left: 50%; top: .713em; font-size: var(--close-heart-scale-tbd, .6em); opacity: 0; transform: translateX(-50%); }   /* .6em makes the heart as wide as the o, and top lines its baseline up with Close's */
+.chrome-close-m .cl-o, .dinamo-m .cl-o { position: relative; display: inline-block; }
+.chrome-close-m .cl-o .hh, .dinamo-m .cl-o .hh { position: absolute; left: 50%; top: .713em; font-size: var(--close-heart-scale-tbd, .6em); opacity: 0; transform: translateX(-50%); }   /* .6em makes the heart as wide as the o, and top lines its baseline up with Close's */
 
 /* "Intimacy," and "Jealousy:" (Figma 20058:2873): big glyph words, with the answer carrying on from the last glyph; "end." falls */
 .stage .grp .rel-p { white-space: normal; width: calc(811 * var(--u)); text-wrap: wrap; }
@@ -359,9 +358,131 @@ html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
 .stage .grp .pq { font-feature-settings: "ss05" 1; }   /* every big pull quote: the alternate punctuation */
 .stage .grp .pq-dlig { font-feature-settings: "dlig" 1, "ss05" 1; font-variant-ligatures: discretionary-ligatures common-ligatures; }
 .stage .grp .ss5 { font-feature-settings: "ss05" 1; }
-.stage .grp .pq-dlig { font-size: calc(var(--pq-fs-tbd, 62) * var(--u)); font-weight: 350; font-variation-settings: "opsz" 12; }   /* Gramercy Book with the frames letter-spacing; TBD size: Book is wider than the frame renders it, so it is set a little smaller to end where the frames line ends */
+.stage .grp .pq-dlig { font-size: calc(var(--pq-fs-tbd, 62.3) * var(--u)); font-weight: 350; font-variation-settings: "opsz" 12; }   /* Gramercy Book with the frames letter-spacing; TBD size: Book is wider than the frame renders it, so it is set a little smaller to end where the frames line ends */
 
 /* letters that sit on a circle or a spiral turn about their own top-left corner, so the translate(-50%,-50%) that follows puts their centre exactly on the path */
 .stage .grp .rt-l, .stage .spiral .sp-l, .stage .spiral .sp-c, .stage .cc-let { transform-origin: 0 0; }
 .stage .grp .qdraw-l { margin-right: calc(8 * var(--u)); }
 .stage .grp .fall-room2 { height: calc(var(--fall-room2-tbd, 50) * var(--u)); }
+
+/* ================= Phones: the polygamy interview stages ================= */
+/* On a phone the 1512-unit canvas would shrink the text to ~6px. Instead the canvas is cut down to the width of the answer column (811 units),
+   so the column fills the screen and the moments that sit on or beside it keep their arrangement. Moments that hang in the left margin are re-set
+   above the text. Every value here is a TBD token until you decide. */
+@media (max-width: 760px) {
+  .stage[data-flow] { --gm: var(--gutter-m-tbd, 16px); --u: calc((100cqw - 2 * var(--gm)) / 811); }
+  .stage[data-flow] .abs.col, .stage[data-flow] .grp { left: calc(var(--gm) + (var(--x) + 151) * var(--u)); }
+  .stage[data-flow] .abs.col:not([class*="c-"]) { left: var(--gm); }                /* questions sit on the same left edge as the answers */
+  .stage[data-flow] .col { width: calc(811 * var(--u)); }
+  .stage[data-flow] .t26 { font-size: calc(var(--text-m-tbd, 26) * var(--u)); }
+
+  /* long one-line quotes wrap to the screen */
+  .stage[data-flow] .grp:has(> .pq-line), .stage[data-flow] .grp:has(> .rel.pq-line) { left: var(--gm); width: calc(811 * var(--u)); }
+  .stage[data-flow] .pq-line { white-space: normal; text-wrap: balance; }
+
+  /* big glyph words that hang in the left margin on a desktop: a row above the paragraph */
+  .stage[data-flow] .iw-set { position: static; display: flex; flex-wrap: wrap; align-items: flex-end; height: auto; margin-bottom: calc(24 * var(--u)); }
+  .stage[data-flow] .iw-set .rel.iw { position: relative; left: auto; top: auto; display: block; font-size: calc(160 * var(--u)); line-height: .9; }
+  .stage[data-flow] .wf { display: none; }
+}
+@media (max-width: 760px) {
+  /* a quote that is a row of its own parts on the desktop (mark, line, mark) reads as one wrapping line */
+  .stage[data-flow] .grp:has(> .pq-dlig) { left: var(--gm); width: calc(811 * var(--u)); }
+  .stage[data-flow] .grp:has(> .pq-dlig) > .rel { position: static; display: inline; }
+  .stage[data-flow] .grp:has(> .pq-dlig) .quote { font-size: calc(var(--quote-mark-m-tbd, 90) * var(--u)); }
+  .stage[data-flow] .grp:has(> .pq-dlig) .pq-dlig { font-size: calc(var(--pq-fs-m-tbd, 44) * var(--u)); white-space: normal; text-wrap: balance; }
+  /* the chains of marks around a closing quote: one row above, one row below, running off the edge */
+  .stage[data-flow] .grp > .qdraw-l, .stage[data-flow] .grp > .qdraw:not(.qdraw-l) { position: relative; display: block; left: 0; right: auto; top: 0; margin: 0; width: 100% !important; height: calc(150 * var(--u)); overflow: hidden; }
+  .stage[data-flow] .grp > .qdraw-l svg { position: absolute; right: 0; top: 0; }
+  .stage[data-flow] .grp > .qdraw:not(.qdraw-l) svg { position: absolute; left: 0; top: 0; }
+}
+@media (max-width: 760px) {
+  .stage[data-flow] .grp:has(.hand) { left: calc(50% - 1 * var(--u)); }
+  .stage[data-flow] .hand-i { font-size: calc(29 * var(--u)); }
+  .stage[data-flow] .grp > .rel.t65:not(.pq) { left: 0; width: calc(811 * var(--u)); white-space: normal; }   /* a big line under a ring wraps instead of running off the screen */
+}
+@media (max-width: 760px) {
+  .stage[data-flow] .grp:has(> .qdraw) > .rel-p { position: static; width: auto; margin: calc(12 * var(--u)) 0; }
+  .stage[data-flow] .grp:has(> .qdraw) .t65, .stage[data-flow] .grp:has(> .qdraw) > p { font-size: calc(var(--pq-fs-m-tbd, 44) * var(--u)); line-height: 1.1; }
+}
+@media (max-width: 760px) {
+  .stage[data-flow] .grp:has(> .rel.pq) { left: var(--gm); }
+}
+@media (max-width: 760px) { .stage[data-flow] .pq br { display: none; } }
+.stage .about-text a.dinamo { text-decoration: underline; text-underline-offset: .12em; }
+.stage .about-text a.dinamo { white-space: nowrap; }
+.stage .about-text a.dinamo .cl-o { text-decoration: underline; text-underline-offset: .12em; }
+/* About: the text sits in the middle, and the page grows if it is taller than the screen, so it never runs under the wordmark */
+.stage.stage-fit:has(.about-text) { display: flex; align-items: center; justify-content: center; height: auto; min-height: 100dvh; padding: calc(var(--about-top-tbd, 150) * var(--u)) 0 calc(var(--about-bottom-tbd, 70) * var(--u)); box-sizing: border-box; }
+.stage.stage-fit .about-text { position: static; transform: none; }
+@media (max-width: 760px) {
+  .stage.stage-fit:has(.about-text) { padding: 110px 16px 80px; }
+  .stage.stage-fit .about-text { width: 100%; font-size: var(--about-text-m-tbd, 15px); }
+}
+
+.stage .about-text a.dinamo, .stage .about-text a.dinamo .cl-o { text-decoration: none; }
+
+/* Smorgasbord colours. Main page: a category turns blue-green on hover (the polygamy hover rule: on lime, blue), and blue once it has answers.
+   Category page: hover = green, an option you have clicked but not answered yet = green, an option with an answer = blue, and Yes / Maybe / ... turn blue on hover. */
+:root { --bord-hover-main-tbd: var(--cyan); --bord-hover-green-tbd: #007E0A; --bord-answered-tbd: var(--bord-filled-tbd, #006FC4); }
+.stage .cat, .bord-opts button, .bord-notes button, .bord-close { transition: color .2s linear; }
+@media (hover: hover) {
+  .stage .cat:not(.on):hover, .stage .cat:not(.on):focus-visible { color: var(--bord-hover-main-tbd); }
+  .stage .cat.filled:not(.on):hover, .stage .cat.filled:not(.on):focus-visible { color: var(--bord-hover-green-tbd); }
+  .bord-opts button:hover, .bord-opts button:focus-visible { color: var(--bord-hover-green-tbd); }
+  .bord-notes button:hover, .bord-notes button:focus-visible { color: var(--bord-answered-tbd); }
+}
+.bord-opts button.on:not(.filled) { color: var(--bord-hover-green-tbd); }   /* clicked, no answer yet */
+.bord-opts button.filled { color: var(--bord-answered-tbd); }   /* answered */
+.bord-notes button.on { color: var(--bord-answered-tbd); }
+
+@media (hover: hover) { .bord-opts button.filled:hover, .bord-opts button.filled:focus-visible { color: var(--bord-hover-green-tbd); } }
+
+.stage .about-text a.dinamo-m { position: relative; }   /* the ornament is placed against the link */
+.stage .about-text a.dinamo-m .orn-below { top: calc(100% - var(--dinamo-orn-up-tbd, 22) * var(--u)); }   /* TBD: how far the ornament is pulled up towards the link */
+
+/* Category page: the options sit on a ring, and Back has its hover */
+.stage-fit .bord-opts, .bord-opts { position: absolute; left: calc(50% + var(--circle-cx-tbd, -20) * var(--u)); top: calc(var(--circle-cy-tbd, 490) * var(--u)); width: 0; height: 0; transform: none; display: block; }
+.stage-fit .bord-opts button, .bord-opts button { position: absolute; left: calc(var(--px, 0) * var(--u)); top: calc(var(--py, 0) * var(--u)); transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+.stage-fit .bord-opts button, .bord-opts button { white-space: normal; width: max-content; max-width: calc(var(--opt-max-w-tbd, 340) * var(--u)); line-height: 1.15; }   /* a long option wraps to two lines instead of running through the category name */
+
+.bord-opts[hidden], .bord-notes[hidden] { display: none; }   /* the ring and the notes row leave with the category page */
+.bord-opts button .note { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; display: block; pointer-events: none; }   /* the answer sits under the option and takes no room, so the option never moves */
+
+/* Smorgasbord: "?" and the share symbol in the bottom corners (Figma 20086:3222), the share menu, and the "?" page (Figma 18005:37) */
+.stage .bord-help.t { position: fixed; left: calc(var(--chrome-side-tbd) * var(--uw)); bottom: var(--btn-top); width: calc(var(--btn-h) * 1.1327); height: var(--btn-h); display: grid; place-items: center; font-size: calc(65 * var(--u)); line-height: 1; font-feature-settings: "ss06" 1; cursor: pointer; z-index: 4; }   /* the same box as the flip heart, at the same distance from the bottom as the heart is from the top */
+.stage .bord-share.t { position: fixed; right: calc(var(--chrome-right-tbd) * var(--uw)); bottom: var(--btn-top); width: calc(var(--btn-h) * 1.331); height: var(--btn-h); display: grid; place-items: center; cursor: pointer; z-index: 4; }   /* the same box as the menu button */
+.bord-share span { display: block; font-size: calc(65 * var(--u)); line-height: normal; font-feature-settings: "ss06" 1; transform: translateY(var(--share-lift-tbd, -.34em)) rotate(-45deg); }   /* the drawn symbol sits low in its box: lifted so it lines up with the "?" */
+.bord-share-menu { position: fixed; right: calc(var(--chrome-right-tbd) * var(--uw) + var(--btn-h) * 0.12); bottom: calc(var(--btn-top) + var(--btn-h) * 0.95); display: flex; flex-direction: column; align-items: flex-end; z-index: 4; }
+.bord-share-menu[hidden] { display: none; }
+.stage .bord-share-menu button.t { font-size: calc(26 * var(--u)); line-height: var(--share-menu-lh-tbd, 1.25); cursor: pointer; text-align: right; }
+.bord-info { position: absolute; inset: 0; z-index: 3; text-align: center; }
+.bord-info[hidden] { display: none; }
+.stage.info .cat, .stage.info .bord-mark:not(.bi-mark), .stage.info .bord-help, .stage.info .bord-share, .stage.info .bord-share-menu { opacity: 0; pointer-events: none; }
+@media (hover: hover) {
+}
+.bord-help, .bord-share, .bord-share-menu button { transition: color .2s linear; }
+
+/* The "?" page (Figma 18005:37): title, the big mark across the page, the intro on the left, "How to use it" on the right */
+.bord-info { --uwide: calc(100cqw / 1512); --lift: var(--info-lift-tbd, 20);   /* TBD: how far (design units) the whole page is pulled up, closer to the top bar */ font-weight: 350; font-variation-settings: "opsz" 12; font-feature-settings: normal; text-align: left; }
+.bord-info .bi-title { position: absolute; left: calc(50% - 166 * var(--u)); top: calc((206 - var(--lift)) * var(--u)); margin: 0; font-size: calc(26 * var(--u)); font-feature-settings: "ss06" 1; white-space: nowrap; }
+.bord-info .bi-glyphs span { position: absolute; left: calc(50% + var(--x) * var(--uwide)); top: calc((var(--y) - var(--lift)) * var(--u)); font-size: calc(130 * var(--u)); line-height: normal; white-space: nowrap; font-feature-settings: "ss06" 1; }
+.bord-info .bi-glyphs .bi-plain { font-feature-settings: normal; }
+.bord-info .bi-glyphs .bi-s4 { font-feature-settings: "ss06" 1, "ss04" 1, "onum" 1, "pnum" 1; }
+.bord-info .bi-glyphs .bi-d { font-weight: 700; font-style: italic; font-variation-settings: "opsz" 72; font-feature-settings: "ss06" 1, "ss04" 1, "onum" 1, "pnum" 1; }
+.bord-info .bi-glyphs .bi-flip { width: calc(140.3 * var(--u)); text-align: center; transform: rotate(180deg); }
+.bord-info .bi-left, .bord-info .bi-right { position: absolute; top: calc((422 - var(--lift)) * var(--u)); font-size: calc(26 * var(--u)); line-height: normal; }
+.bord-info .bi-left { left: calc(50% - 722 * var(--uwide)); width: calc(859 * var(--uwide)); white-space: pre-wrap; }
+.bord-info .bi-right { left: calc(50% + 230 * var(--uwide)); width: calc(492 * var(--uwide)); }   /* ends 34 units from the right edge, the same as the left column starts from the left edge */
+.bord-info p, .bord-info ol { margin: 0; }
+.bord-info ol { padding: 0 0 0 calc(39 * var(--u)); list-style: decimal; }
+.bord-info i { font-style: italic; }
+
+.bord-info p, .bord-info li { text-wrap: pretty; }   /* no single word left alone on a last line */
+/* the menu page overshoots the window a little, so no hairline of the page behind shows at the very edges (fractional window sizes, browser zoom) */
+.chrome-nav-p { box-shadow: 0 0 0 12px var(--poly-pink); }
+.chrome-nav-m { box-shadow: 0 0 0 12px var(--white); }
+
+html.pm-nav-open #turn { visibility: hidden; }
+html[data-side="poly"].pm-nav-open, html[data-side="poly"].pm-nav-open body { background: var(--poly-pink) !important; }
+html.pm-nav-open .chrome-nav { visibility: visible; }

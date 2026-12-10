@@ -47,6 +47,8 @@
   const NS = "http://www.w3.org/2000/svg", still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rgb = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
   // The hover colour answers the colour behind it: on blue it turns green, on green blue, on yellow pink, on pink yellow.
+  // the top-bar buttons, the "?" and the share symbol on the polygamy side: each hover picks one of three colours at random
+  const POLY3 = ["#007E0A", "#CC008C", "#006FC4"], rand3 = () => POLY3[Math.floor(Math.random() * POLY3.length)];
   const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const num = s => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(s); return m ? [+m[1], +m[2], +m[3]] : null; };
   const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -60,7 +62,7 @@
   };
   document.querySelectorAll(".chrome-menu").forEach(btn => {   // the button's own drawing writes itself in
     const key = btn.classList.contains("chrome-menu-p") ? "p" : "m", ic = ICONS[key], img = btn.querySelector("img");
-    if (window.pmOrnament) pmOrnament.writeIcon(btn, ic.d, ic.vb, () => (key === "p" ? pick(btn) : "#000"), img);
+    if (window.pmOrnament) pmOrnament.writeIcon(btn, ic.d, ic.vb, () => (key === "p" ? rand3() : "#000"), img);
   });
   const HIDE = "inset(-300px calc(100% + 300px) -300px -300px)", SHOW = "inset(-300px -300px -300px -300px)";   // wider than the glyphs, which overflow their boxes
   document.querySelectorAll(".chrome-close-p").forEach(btn => {
@@ -68,15 +70,28 @@
     o.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;clip-path:" + HIDE;
     btn.style.position = "absolute"; btn.appendChild(o);
     let a = null;
-    btn.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); o.style.color = pick(btn); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
+    btn.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
     btn.addEventListener("pointerleave", () => { if (a) { a.cancel(); a = null; } });
   });
+
+  // Smorgasbord's Back, "?", the share symbol and the PDF / PNG / JPG items: the same wipe, in blue
+  const wipe = (btn, make) => {
+    const o = make(); o.setAttribute("aria-hidden", "true");
+    o.style.cssText += ";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;clip-path:" + HIDE; btn.appendChild(o);
+    let a = null;
+    const on = () => { if (still) return; if (a) a.cancel(); o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); }, off = () => { if (a) { a.cancel(); a = null; } };
+    btn.addEventListener("pointerenter", on); btn.addEventListener("pointerleave", off); btn.addEventListener("focus", on); btn.addEventListener("blur", off);
+  };
+  const centred = btn => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = (getComputedStyle(btn).display === "grid" ? "display:grid;place-items:center" : "display:flex;align-items:center;justify-content:center") + ";line-height:inherit"; return o; };   // laid out the same way as the button itself, so the blue copy sits exactly on the black one
+  document.querySelectorAll(".bord-close, .bord-help").forEach(btn => wipe(btn, () => centred(btn)));
+  document.querySelectorAll(".bord-share").forEach(btn => wipe(btn, () => { const o = document.createElement("div"), s = document.createElement("span"); s.textContent = btn.textContent; o.appendChild(s); o.style.cssText = "display:grid;place-items:center"; return o; }));
+  document.querySelectorAll(".bord-share-menu button").forEach(btn => { btn.style.position = "relative"; wipe(btn, () => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = "display:flex;align-items:center;justify-content:flex-end"; return o; }); });
 
   /* The menu links get the same wipe: a random colour on the polygamy side, black with white type on the monogamy side. */
   document.querySelectorAll(".chrome-nav a").forEach(link => {
     if (link.classList.contains("glyphs")) {   // the big word is made of separate glyphs: they change colour one after another, left to right
       const gs = [].slice.call(link.querySelectorAll(".g")).sort((a, b) => a.offsetLeft - b.offsetLeft);
-      link.addEventListener("pointerenter", () => { if (still) return; const col = pick(link); gs.forEach((s, i) => { s.style.transition = "color .3s linear " + (i * 45) + "ms"; s.style.color = col; }); });
+      link.addEventListener("pointerenter", () => { if (still) return; const col = rand3(); gs.forEach((s, i) => { s.style.transition = "color .3s linear " + (i * 45) + "ms"; s.style.color = col; }); });
       link.addEventListener("pointerleave", () => { gs.forEach(s => { s.style.transition = "color .2s linear"; s.style.color = ""; }); });
       return;
     }
@@ -86,7 +101,7 @@
     o.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;white-space:nowrap;pointer-events:none;clip-path:" + HIDE + (mono ? ";background:#000;color:#fff" : "");
     link.appendChild(o);
     let a = null;
-    link.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); if (!mono) o.style.color = pick(link); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
+    link.addEventListener("pointerenter", () => { if (still) return; if (a) a.cancel(); if (!mono) o.style.color = rand3(); a = o.animate([{ clipPath: HIDE }, { clipPath: SHOW }], { duration: HOVER.ms * .8, fill: "forwards", easing: "ease-out" }); });
     link.addEventListener("pointerleave", () => { if (a) { a.cancel(); a = null; } });
   });
 
@@ -103,7 +118,7 @@
     a.addEventListener("pointerenter", () => {
       if (still) return;
       anims.forEach(x => x.cancel()); anims = [];
-      const col = poly ? pick(a) : "#000";
+      const col = poly ? rand3() : "#000";
       img.style.opacity = "0"; svg.style.opacity = "1";
       ps.forEach(p => {
         p.setAttribute("stroke", col); p.setAttribute("fill", col);
@@ -113,13 +128,14 @@
     a.addEventListener("pointerleave", () => { anims.forEach(x => x.cancel()); anims = []; svg.style.opacity = "0"; img.style.opacity = ""; });
   });
 
+  // while the menu page is open, the page behind it is hidden and the window takes the menu's colour, so nothing can show at the very edges
+  document.querySelectorAll(".chrome-nav").forEach(n => new MutationObserver(() => document.documentElement.classList.toggle("pm-nav-open", !n.hidden)).observe(n, { attributes: true, attributeFilter: ["hidden"] }));
+
   /* monogamy Close: the "o" melts into a filled heart on hover (a soft blur-and-sharpen between the two glyphs), and back on leave */
   if (!document.getElementById("pm-goo")) document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pm-goo" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="pm-goo-b" in="SourceGraphic" stdDeviation="0"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>');
   const MORPH_MS = 380, MORPH_BLUR = .075;   // TBD: how long the o takes to become the heart, and how soft the melt is (as a fraction of the font size)
-  document.querySelectorAll(".chrome-close-m").forEach(btn => {
-    btn.setAttribute("aria-label", "Close");
-    btn.innerHTML = '<span aria-hidden="true">Cl<span class="cl-o"><span class="o">o</span><span class="hh">♥</span></span>se</span>';
-    const box = btn.querySelector(".cl-o"), o = box.querySelector(".o"), h = box.querySelector(".hh"), blur = document.getElementById("pm-goo-b");
+  const melt = (btn, box) => {
+    const o = box.querySelector(".o"), h = box.querySelector(".hh"), blur = document.getElementById("pm-goo-b");
     let p = 0, goal = 0, raf = 0, last = 0;
     const sm = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
     function draw() {
@@ -136,11 +152,21 @@
     function go(g) { goal = g; last = 0; if (!raf) raf = requestAnimationFrame(step); }
     btn.addEventListener("pointerenter", () => go(1)); btn.addEventListener("pointerleave", () => go(0));
     btn.addEventListener("focus", () => go(1)); btn.addEventListener("blur", () => go(0));
+  };
+  document.querySelectorAll(".chrome-close-m").forEach(btn => {
+    btn.setAttribute("aria-label", "Close");
+    btn.innerHTML = '<span aria-hidden="true">Cl<span class="cl-o"><span class="o">o</span><span class="hh">♥</span></span>se</span>';
+    melt(btn, btn.querySelector(".cl-o"));
+  });
+  document.querySelectorAll(".dinamo-m").forEach(a => { if (window.pmOrnament) pmOrnament.attach(a, "below"); });   // the link to ABC Dinamo: the ornament writes itself in underneath on hover
+  document.querySelectorAll(".dinamo-p").forEach(a => {   // polygamy: it changes colour on hover, by the same rule as the rest
+    a.addEventListener("pointerenter", () => { a.style.color = pick(a); }); a.addEventListener("pointerleave", () => { a.style.color = ""; });
+    a.addEventListener("focus", () => { a.style.color = pick(a); }); a.addEventListener("blur", () => { a.style.color = ""; });
   });
 
   /* The heart is the flip button. Polygamy: it changes colour on hover, by the same rule as the rest. Monogamy: the outline fills in. */
   document.querySelectorAll(".chrome-heart-p").forEach(b => {
-    b.addEventListener("pointerenter", () => { if (!still) b.style.color = pick(b); });
+    b.addEventListener("pointerenter", () => { if (!still) b.style.color = rand3(); });
     b.addEventListener("pointerleave", () => { b.style.color = ""; });
   });
 })();

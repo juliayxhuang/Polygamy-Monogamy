@@ -1,15 +1,17 @@
 /* Interactions built from the Figma frames: the polygamy smorgasbord. */
 (() => {
-  /* Smorgasbord (polygamy): click a category, click options, then click how you feel about each one. Answers are kept in this browser. */
+  /* Smorgasbord (polygamy): click a category, click options, then click how you feel about each one. Answers are kept for this visit (this tab). */
   const stage = document.getElementById("p-bord");
   if (!stage) return;
-  const ZOOM = 2.2;                                  // TBD: how far the category zooms
+  const ZOOM = 2.5;
+  const CIRCLE = { cx: -20, cy: 490, rx: 400, ry: 195 };   // TBD: where the category name sits (design units from the middle of the page / the top) and the base half-width / half-height of the ring the options sit on (Figma 18029:1022)
+  const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden;width:calc(100 * var(--u));height:0;left:0;top:0"; stage.appendChild(probe);
+  const U = () => probe.getBoundingClientRect().width / 100 || 1;                                  // TBD: how far the category zooms
   const KEY = "pm-bord-answers";
   const NOTES = ["Yes", "Maybe", "Maybe In The Future", "Let's Talk", "Definitely No"];   // the suggested notations from the smorgasbord image
 
   // Categories and the options inside them. Options come from the three smorgasbord images; where they overlapped, each is listed once.
   const OPTS = {
-    "face": ["Daily", "Weekly", "Monthly", "Annually", "Inconsistently"],
     "spiritual": ["Esoteric discussions", "Magical workings", "Shared ritual/prayer", "Shared beliefs", "Discussions"],
     "physical": ["Dance", "Cuddles", "Hugs", "Pets", "Massage", "Hand-holding", "Nudity", "Kissing", "Co-sleeping", "Body contact"],
     "sexual": ["Kissing", "Orgasms?", "Involving genitals, anus", "Chemical reaction", "Body touch", "Sexual acts", "Intercourse", "Sexual talk", "Fondling"],
@@ -33,6 +35,8 @@
     "romantic": ["Cultivating uniqueness", "Emotional attraction", "Shared experiences (going-on dates)", "Chemical reaction", "Feelings of specialness", "Courtship"],
     "work": ["Combining social & collaborative", "Colleagues", "Partners", "A combination of Collaborative, Financial, & Social"],
     "caregiving": ["Health", "Sponsorship", "Reliability", "Emergencies", "End of Life / Death", "Receiving care from", "Giving care to", "Emergency contact"],
+    "health": ["STI testing", "Sharing test results", "Safer sex", "Contraception", "Pregnancy"],
+    "jealousy": ["Reassurance", "Compersion", "Check-ins"],
     "oppression": ["Race", "Ability", "Gender", "Class", "Skills", "Influence", "Citizenship", "Financial", "Sexual orientation"]
   };
 
@@ -41,8 +45,8 @@
 
   // answers[cat][option] = notation
   let answers = {};
-  try { answers = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} renderPrint(); };
+  try { answers = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} renderPrint(); };
   const cats = [...stage.querySelectorAll(".cat")];
   const count = k => Object.keys(answers[k] || {}).length;
   const refresh = () => cats.forEach(c => c.classList.toggle("filled", count(c.dataset.cat) > 0));
@@ -61,7 +65,6 @@
   }
 
   // Save, print, share
-  const tools = stage.querySelector(".bord-tools");
   const download = (blob, name) => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
@@ -91,37 +94,14 @@
     return cv;
   }
   const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
-  async function savePDF() {
-    const cv = await drawPage(), PH = 1754, pages = Math.ceil(cv.height / PH), enc = new TextEncoder(), parts = [], offs = [];
-    let len = 0; const push = d => { const u = typeof d === "string" ? enc.encode(d) : d; parts.push(u); len += u.length; };
-    const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); push(body); push("\nendobj\n"); };
-    push("%PDF-1.4\n");
-    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-    obj(2, `<< /Type /Pages /Count ${pages} /Kids [${Array.from({ length: pages }, (_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>`);
-    for (let i = 0; i < pages; i++) {
-      const sl = document.createElement("canvas"); sl.width = cv.width; sl.height = PH;
-      const sc = sl.getContext("2d"); sc.fillStyle = "#fff"; sc.fillRect(0, 0, sl.width, PH); sc.drawImage(cv, 0, -i * PH);
-      const jpg = new Uint8Array(await (await toBlob(sl, "image/jpeg", .92)).arrayBuffer());
-      const n = 3 + i * 3, content = "q 595 0 0 842 0 0 cm /Im0 Do Q";
-      obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
-      obj(n + 1, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-      offs[n + 2] = len; push(`${n + 2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${sl.width} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); push("\nendstream\nendobj\n");
-    }
-    const total = 3 + pages * 3, xref = len;
-    push(`xref\n0 ${total}\n0000000000 65535 f \n` + offs.slice(1, total).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
-    push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-    download(new Blob(parts, { type: "application/pdf" }), "smorgasbord.pdf");
-  }
-  tools.querySelector(".do-pdf").addEventListener("click", () => { savePDF(); });
-  tools.querySelector(".do-png").addEventListener("click", async () => download(await toBlob(await drawPage(), "image/png"), "smorgasbord.png"));
-  tools.querySelector(".do-jpg").addEventListener("click", async () => download(await toBlob(await drawPage(), "image/jpeg", .92), "smorgasbord.jpg"));
-  tools.querySelector(".do-print").addEventListener("click", () => window.print());
-  tools.querySelector(".do-share").addEventListener("click", async () => {
-    try {
-      if (navigator.share) await navigator.share({ text: asText() });
-      else if (navigator.clipboard) await navigator.clipboard.writeText(asText());
-    } catch (e) {}
-  });
+  // the » button opens a small menu: PDF prints (the print version holds your answers), PNG and JPG save a picture
+  const shareBtn = stage.querySelector(".bord-share"), menu = stage.querySelector(".bord-share-menu"), helpBtn = stage.querySelector(".bord-help"), info = stage.querySelector(".bord-info");
+  const setMenu = on => { menu.hidden = !on; shareBtn.setAttribute("aria-expanded", on ? "true" : "false"); };
+  shareBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(menu.hidden); });
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+  menu.querySelector(".do-pdf").addEventListener("click", () => { setMenu(false); window.print(); });
+  menu.querySelector(".do-png").addEventListener("click", async () => { setMenu(false); download(await toBlob(await drawPage(), "image/png"), "smorgasbord.png"); });
+  menu.querySelector(".do-jpg").addEventListener("click", async () => { setMenu(false); download(await toBlob(await drawPage(), "image/jpeg", .92), "smorgasbord.jpg"); });
 
   const opts = stage.querySelector(".bord-opts"), notes = stage.querySelector(".bord-notes"), close = stage.querySelector(".bord-close");
   let open = null, active = null;
@@ -139,7 +119,7 @@
 
   function show(cat) {
     const r = cat.getBoundingClientRect(), s = stage.getBoundingClientRect();
-    const tx = s.left + s.width / 2 - (r.left + r.width / 2), ty = s.top + 150 * (s.width / 1512) - (r.top + r.height / 2);
+    const u = U(), tx = s.left + s.width / 2 + CIRCLE.cx * u - (r.left + r.width / 2), ty = s.top + CIRCLE.cy * u - (r.top + r.height / 2);
     open = cat; active = null; stage.classList.add("zoomed"); document.documentElement.classList.add("bord-zoomed"); cat.classList.add("on");
     cat.style.transform = `translate(${tx}px, ${ty}px) scale(${ZOOM})`;
     opts.replaceChildren();
@@ -162,6 +142,24 @@
       });
       notes.appendChild(b);
     });
+    // the options circle the category name: an ellipse round it, grown until no label touches another or the name
+    const kids = [...opts.children], N = kids.length;
+    opts.hidden = false;
+    const titleHalfW = r.width * ZOOM / u / 2, titleHalfH = r.height * ZOOM / u / 2, sizes = kids.map(b => { const q = b.getBoundingClientRect(); return { w: q.width / u, h: q.height / u }; });
+    let best = null;
+    for (let k = 1; k <= 2.2 && !best; k += 0.05) {
+      const rx = Math.min(CIRCLE.rx * k, 700), ry = Math.min(CIRCLE.ry * k, 320);
+      const pts = kids.map((b, i) => { const ang = -Math.PI / 2 + 2 * Math.PI * i / N; let x = rx * Math.cos(ang), y = ry * Math.sin(ang), half = sizes[i].w / 2; x = Math.max(-736 + half - CIRCLE.cx, Math.min(736 - half - CIRCLE.cx, x)); return { x, y }; });
+      const box = (p, i) => ({ l: p.x - sizes[i].w / 2 - 14, r: p.x + sizes[i].w / 2 + 14, t: p.y - sizes[i].h / 2 - 6, b: p.y + sizes[i].h / 2 + 6 });
+      let ok = true; const boxes = pts.map(box);
+      for (let i = 0; i < N && ok; i++) {
+        const tb = { l: -titleHalfW - 20, r: titleHalfW + 20, t: -titleHalfH - 8, b: titleHalfH + 8 };
+        if (boxes[i].l < tb.r && tb.l < boxes[i].r && boxes[i].t < tb.b && tb.t < boxes[i].b) ok = false;
+        for (let j = i + 1; j < N && ok; j++) if (boxes[i].l < boxes[j].r && boxes[j].l < boxes[i].r && boxes[i].t < boxes[j].b && boxes[j].t < boxes[i].b) ok = false;
+      }
+      if (ok || k > 2.15) best = pts;
+    }
+    kids.forEach((b, i) => { b.style.setProperty("--px", best[i].x.toFixed(1)); b.style.setProperty("--py", best[i].y.toFixed(1)); });
     paintOptions(); opts.hidden = false; notes.hidden = false; close.hidden = false;
   }
   function hide() {
@@ -170,7 +168,23 @@
     open.style.transform = ""; open.classList.remove("on"); stage.classList.remove("zoomed"); document.documentElement.classList.remove("bord-zoomed"); open = null; active = null;
   }
   cats.forEach(c => c.addEventListener("click", () => { if (!open) show(c); }));
-  close.addEventListener("click", hide);
-  addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  // "?" opens the page about the board; Back closes it
+  function openInfo() { if (open) return; setMenu(false); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
+  function closeInfo() { stage.classList.remove("info"); info.hidden = true; close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); }
+  helpBtn.addEventListener("click", openInfo);
+  // clicking anywhere that is not a button does what Back does
+  let openedAt = 0; const stamp = () => { openedAt = performance.now(); };
+  cats.forEach(c => c.addEventListener("click", stamp, true)); helpBtn.addEventListener("click", stamp, true);
+  stage.addEventListener("click", e => {
+    const inInfo = stage.classList.contains("info"); if (!open && !inInfo) return;
+    if (performance.now() - openedAt < 80) return;
+    if (e.target.closest(".bord-opts button, .bord-notes button, .bord-help, .bord-share, .bord-share-menu, .bord-close")) return;
+    if (inInfo) closeInfo(); else hide();
+  });
+  close.addEventListener("click", () => { if (stage.classList.contains("info")) closeInfo(); else hide(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") { if (stage.classList.contains("info")) closeInfo(); else hide(); setMenu(false); } });
+  // the main page is laid out about the middle: each label is centred on its own x (data-cx), whatever its width
+  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); }); };
+  centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats);
   refresh(); renderPrint();
 })();

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gramercy GIF Tool</title>
+<style>
+:root { color-scheme: light; --fg: #111; --mute: #777; --line: #ddd; --bg: #fafafa; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--fg); background: var(--bg); display: grid; grid-template-columns: minmax(0,1fr) 320px; min-height: 100vh; }
+main { padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; }
+#view { position: relative; width: min(100%, 1100px); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 20px 20px; container-type: size; }
+#live { position: absolute; left: 50%; transform: translateX(-50%); white-space: pre; line-height: 1; font-optical-sizing: none; text-rendering: geometricPrecision; font-kerning: none; will-change: transform; }
+aside { border-left: 1px solid var(--line); padding: 20px; background: #fff; overflow: auto; }
+h1 { font-size: 15px; margin: 0 0 14px; }
+label { display: grid; grid-template-columns: 1fr 64px; gap: 4px 10px; align-items: center; margin: 0 0 10px; font-size: 12px; color: var(--mute); }
+label.full { grid-template-columns: 1fr; }
+label input[type=range] { grid-column: 1 / -1; width: 100%; }
+label output { text-align: right; color: var(--fg); font-variant-numeric: tabular-nums; }
+input[type=text], select { width: 100%; padding: 6px 8px; font: inherit; border: 1px solid var(--line); border-radius: 4px; }
+.row { display: flex; gap: 12px; align-items: center; margin: 0 0 10px; font-size: 12px; color: var(--mute); }
+.row input[type=color] { width: 36px; height: 28px; padding: 0; border: 1px solid var(--line); background: none; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+button { font: inherit; padding: 10px 14px; border: 1px solid #111; background: #111; color: #fff; border-radius: 4px; cursor: pointer; width: 100%; }
+button.alt { background: #fff; color: #111; margin-top: 8px; }
+button:disabled { opacity: .5; cursor: default; }
+#status { font-size: 12px; color: var(--mute); margin-top: 8px; min-height: 2.8em; }
+#out a { display: block; margin-top: 8px; color: #111; }
+@media (max-width: 800px) { body { grid-template-columns: 1fr; } aside { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<main>
+  <div id="view"><div id="live"></div></div>
+  <div style="font-size:12px;color:var(--mute)" id="info"></div>
+</main>
+<aside>
+  <h1>Gramercy GIF</h1>
+  <label class="full">Text<input type="text" id="text" value="Gramercy"></label>
+  <label>Weight, quiet letter<output id="o_wmin"></output><input type="range" id="wmin" min="100" max="900" step="10" value="200"></label>
+  <label>Weight, crest<output id="o_wmax"></output><input type="range" id="wmax" min="300" max="1000" step="10" value="900"></label>
+  <label>Crest width (letters)<output id="o_sigma"></output><input type="range" id="sigma" min="0.4" max="3" step="0.05" value="1.15"></label>
+  <label>Rest at each end<output id="o_hold"></output><input type="range" id="hold" min="0" max="0.4" step="0.01" value="0.12"></label>
+  <label>Speed<output id="o_speed"></output><input type="range" id="speed" min="0.25" max="3" step="0.05" value="1"></label>
+  <label>Loop length at 1× (seconds)<output id="o_secs"></output><input type="range" id="secs" min="1" max="10" step="0.5" value="4"></label>
+  <label>Text size (share of width)<output id="o_fill"></output><input type="range" id="fill" min="0.3" max="0.95" step="0.01" value="0.7"></label>
+  <label>Vertical position<output id="o_vpos"></output><input type="range" id="vpos" min="0.3" max="0.8" step="0.01" value="0.58"></label>
+  <div class="row"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="swash" checked> Swash G / y</label></div>
+  <hr>
+  <div class="row">Type <input type="color" id="fg" value="#000000"> Background <input type="color" id="bg" value="#ffffff"></div>
+  <div class="row"><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="clear"> Transparent background</label></div>
+  <div class="row" id="matterow" hidden>Edges blend into <input type="color" id="matte" value="#ffffff"><span>(the slide colour)</span></div>
+  <hr>
+  <label class="full">Size<select id="res"><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080" selected>1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="3840x2160">3840 × 2160 (video only)</option></select></label>
+  <label class="full">Frames per second<select id="fps"><option>15</option><option>20</option><option selected>25</option><option>30</option></select></label>
+  <button id="video">Export video (MP4 / WebM): sharpest, best for slides</button>
+  <label class="full" style="margin-top:8px">Times the loop plays in the video<select id="loops"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+  <button class="alt" id="html">Export live-type page (HTML)</button>
+  <button class="alt" id="export">Export GIF (256 colours, softer)</button>
+  <button class="alt" id="png">Save current frame (PNG)</button>
+  <div id="status"></div>
+  <div id="out"></div>
+</aside>
+<script>
+const FONT_B64 = "__FONT__";
+const $ = id => document.getElementById(id);
+const view = $("view"), live = $("live");
+const ids = ["wmin","wmax","sigma","hold","secs","speed","fill","vpos"];
+const fmt = { wmin: v => v, wmax: v => v, sigma: v => (+v).toFixed(2), hold: v => Math.round(v * 100) + "%", secs: v => v + " s", speed: v => (+v).toFixed(2) + "×", fill: v => Math.round(v * 100) + "%", vpos: v => Math.round(v * 100) + "%" };
+const showLen = () => { $("info").textContent = "Loop: " + (+$("secs").value / +$("speed").value).toFixed(2) + " s at " + $("speed").value + "× speed"; };
+ids.forEach(i => { const f = () => { $("o_" + i).textContent = fmt[i]($(i).value); showLen(); }; $(i).addEventListener("input", f); f(); });
+const bytes = Uint8Array.from(atob(FONT_B64), c => c.charCodeAt(0)).buffer;
+let faces = {}, ready = false;
+(async () => {
+  for (const sw of [0, 1]) {
+    const f = new FontFace("GT" + sw, bytes.slice(0), { weight: "100 1000", variationSettings: '"opsz" 72', featureSettings: sw ? '"ss06" 1' : "normal" });
+    await f.load(); document.fonts.add(f); faces[sw] = true;
+  }
+  ready = true; draw(0);
+})();
+
+const P = () => ({ text: $("text").value || " ", wmin: +$("wmin").value, wmax: +$("wmax").value, sigma: +$("sigma").value, hold: +$("hold").value, secs: +$("secs").value / +$("speed").value, fill: +$("fill").value, vpos: +$("vpos").value, swash: $("swash").checked ? 1 : 0, fg: $("fg").value, bg: $("bg").value, clear: $("clear").checked, matte: $("matte").value });
+function weights(p, t) {
+  const n = [...p.text].length, u = Math.max(0, Math.min(1, (t - p.hold) / (1 - 2 * p.hold))), e = u * u * (3 - 2 * u), c = -2.2 + (n + 4.4) * e;
+  return [...p.text].map((_, i) => p.wmin + (p.wmax - p.wmin) * Math.exp(-Math.pow((i - c) / p.sigma, 2)));
+}
+const ctxMeasure = document.createElement("canvas").getContext("2d");
+function adv(ch, size, w, sw) { ctxMeasure.font = `${w} ${size}px GT${sw}`; return ctxMeasure.measureText(ch).width; }
+const fitMemo = new Map();
+function fitSize(p, W) {
+  const key = [p.text, p.wmin, p.wmax, p.sigma, p.hold, p.fill, p.swash, W].join("|"); if (fitMemo.has(key)) return fitMemo.get(key); const v = fitSize0(p, W); if (fitMemo.size > 50) fitMemo.clear(); fitMemo.set(key, v); return v;
+}
+function fitSize0(p, W) {
+  let widest = 0; const chars = [...p.text];
+  for (let k = 0; k < 60; k++) { const ws = weights(p, k / 60); widest = Math.max(widest, chars.reduce((s, ch, i) => s + adv(ch, 200, ws[i], p.swash), 0)); }
+  return 200 * W * p.fill / widest;
+}
+function render(ctx, W, H, p, t, size) {
+  ctx.textRendering = "geometricPrecision"; ctx.fontKerning = "normal"; ctx.clearRect(0, 0, W, H);
+  if (!p.clear) { ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H); }
+  const chars = [...p.text], ws = weights(p, t); ctx.fillStyle = p.fg; ctx.textBaseline = "alphabetic";
+  const widths = chars.map((ch, i) => adv(ch, size, ws[i], p.swash)); let x = (W - widths.reduce((a, b) => a + b, 0)) / 2;
+  chars.forEach((ch, i) => { ctx.font = `${ws[i]} ${size}px GT${p.swash}`; ctx.fillText(ch, x, H * p.vpos); x += widths[i]; });
+}
+let t0 = performance.now();
+/* The preview is real text in the page (the same type you get in the live-type export), so what you see is as sharp as the type itself. */
+let liveKey = "", spans = [], baseFrac = 0.8;
+function buildLive(p) {
+  const key = p.text + "|" + p.swash; if (key === liveKey) return; liveKey = key;
+  live.replaceChildren(); spans = [...p.text].map(ch => { const s = document.createElement("span"); s.textContent = ch; live.appendChild(s); return s; });
+  const m = document.createElement("i"); m.style.cssText = "display:inline-block;width:0;height:0"; live.appendChild(m); live.marker = m;
+}
+let lastSize = 0, lastLook = "", lastTop = "";
+function draw(ts) {
+  if (!ready) return;
+  const p = P(), W = view.clientWidth, H = view.clientHeight; buildLive(p);
+  const t = (((ts || 0) - t0) / 1000 / p.secs) % 1, ws = weights(p, t < 0 ? 0 : t), size = fitSize(p, W);
+  const look = [p.swash, p.fg, p.clear ? "" : p.bg, size.toFixed(2)].join("|");
+  if (look !== lastLook) { lastLook = look; view.style.background = p.clear ? "" : p.bg; live.style.fontFamily = "GT" + p.swash; live.style.fontSize = size + "px"; live.style.color = p.fg; lastSize = 0; }
+  spans.forEach((s, i) => { s.style.fontWeight = ws[i].toFixed(2); });
+  if (lastSize !== size + "|" + p.vpos + "|" + H) {   // the baseline only moves when the size or position changes
+    lastSize = size + "|" + p.vpos + "|" + H; const lr = live.getBoundingClientRect(), mr = live.marker.getBoundingClientRect(); live.style.top = (H * p.vpos - (mr.bottom - lr.top)) + "px";
+  }
+}
+(function loop(ts) { draw(ts); requestAnimationFrame(loop); })(0);
+$("clear").addEventListener("change", () => { $("matterow").hidden = !$("clear").checked; });
+function setRes() { const [w, h] = $("res").value.split("x").map(Number); view.style.aspectRatio = w + " / " + h; }
+$("res").addEventListener("change", setRes); setRes();
+
+/* ---------- GIF encoder (own, no libraries): one palette of 256 steps between type colour and background; transparent index 0 ---------- */
+function lzw(px, minCode) {
+  const clear = 1 << minCode, eoi = clear + 1; let size = minCode + 1, next = eoi + 1; const dict = new Map(), out = []; let cur = 0, nb = 0;
+  const emit = c => { cur |= c << nb; nb += size; while (nb >= 8) { out.push(cur & 255); cur >>= 8; nb -= 8; } };
+  emit(clear); let prefix = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const k = px[i], key = prefix * 256 + k, v = dict.get(key);
+    if (v !== undefined) { prefix = v; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(clear); size = minCode + 1; next = eoi + 1; dict.clear(); }
+    else { if (next >= (1 << size)) size++; dict.set(key, next++); }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi); if (nb > 0) out.push(cur & 255);
+  return out;
+}
+function gif(frames, W, H, delayCs, pal, transparent) {
+  const o = []; const w16 = v => o.push(v & 255, v >> 8);
+  o.push(...[..."GIF89a"].map(c => c.charCodeAt(0))); w16(W); w16(H); o.push(0xF7, 0, 0); for (let i = 0; i < 768; i++) o.push(pal[i]);
+  o.push(0x21, 0xFF, 11, ...[..."NETSCAPE2.0"].map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);
+  for (const f of frames) {
+    o.push(0x21, 0xF9, 4, transparent ? 0x09 : 0x04, delayCs & 255, delayCs >> 8, 0, 0); // disposal 2 when transparent so frames do not stack
+    o.push(0x2C); w16(0); w16(0); w16(W); w16(H); o.push(0, 8);
+    const data = lzw(f, 8); for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); o.push(n); for (let j = 0; j < n; j++) o.push(data[i + j]); } o.push(0);
+  }
+  o.push(0x3B); return new Uint8Array(o);
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function palette(p) {
+  const pal = new Uint8Array(768), fg = hex(p.fg), far = hex(p.clear ? p.matte : p.bg);
+  for (let i = 0; i < 256; i++) for (let c = 0; c < 3; c++) pal[i * 3 + c] = Math.round(far[c] + (fg[c] - far[c]) * (p.clear ? i / 255 : 1 - i / 255));
+  return pal;
+}
+// index = how much of the type colour the pixel holds (0 = background … 255 = type); for transparent, index 0 is "see through"
+function toIndex(data, W, H, p) {
+  const out = new Uint8Array(W * H);
+  if (p.clear) { for (let i = 0; i < out.length; i++) { const a = data[i * 4 + 3]; out[i] = a < 8 ? 0 : Math.max(1, a); } return out; }
+  const fg = hex(p.fg), bg = hex(p.bg), d = [0, 1, 2].map(c => bg[c] - fg[c]), den = d[0] * d[0] + d[1] * d[1] + d[2] * d[2] || 1;
+  for (let i = 0; i < out.length; i++) { const t = ((data[i*4] - fg[0]) * d[0] + (data[i*4+1] - fg[1]) * d[1] + (data[i*4+2] - fg[2]) * d[2]) / den; out[i] = Math.round(Math.max(0, Math.min(1, t)) * 255); }
+  return out;
+}
+$("export").addEventListener("click", async () => {
+  const btn = $("export"), st = $("status"); btn.disabled = true; $("out").textContent = "";
+  const p = P(), [W, H] = $("res").value.split("x").map(Number), fps = +$("fps").value, n = Math.round(p.secs * fps);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d", { willReadFrequently: true });
+  const size = fitSize(p, W), frames = [];
+  for (let k = 0; k < n; k++) {
+    render(ctx, W, H, p, k / n, size); frames.push(toIndex(ctx.getImageData(0, 0, W, H).data, W, H, p));
+    if (k % 4 === 0) { st.textContent = `Drawing frame ${k + 1} of ${n}…`; await new Promise(r => setTimeout(r)); }
+  }
+  st.textContent = "Packing the GIF…"; await new Promise(r => setTimeout(r, 30));
+  const pal = palette(p);
+  if (p.clear) { /* index 0 is the transparent one */ }
+  const bin = gif(frames, W, H, Math.round(100 / fps), pal, p.clear);
+  const url = URL.createObjectURL(new Blob([bin], { type: "image/gif" })), name = `${p.text.replace(/\W+/g, "-")}-weight-wave-${W}x${H}.gif`;
+  const a = document.createElement("a"); a.href = url; a.download = name; a.textContent = `Download ${name} (${(bin.length / 1048576).toFixed(1)} MB)`;
+  $("out").replaceChildren(a); const img = new Image(); img.src = url; img.style.cssText = "max-width:100%;margin-top:8px;border:1px solid #ddd"; $("out").appendChild(img);
+  a.click(); st.textContent = `Done: ${n} frames, ${W}×${H}, ${(bin.length / 1048576).toFixed(1)} MB.`; btn.disabled = false;
+});
+/* ---------- video: every frame drawn at full size from the real type and recorded at a high bitrate ---------- */
+$("video").addEventListener("click", async () => {
+  const btn = $("video"), st = $("status"); btn.disabled = true; $("out").textContent = "";
+  const p = P(); if (p.clear) { st.textContent = "Video cannot be see-through: untick Transparent background, or use the GIF / HTML export."; btn.disabled = false; return; }
+  const [W, H] = $("res").value.split("x").map(Number), fps = +$("fps").value, n = Math.round(p.secs * fps), loops = +$("loops").value;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d"), size = fitSize(p, W);
+  const types = ["video/mp4;codecs=avc1.640033", "video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"], mime = types.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) { st.textContent = "This browser cannot record video: use Chrome, or the GIF / HTML export."; btn.disabled = false; return; }
+  render(ctx, W, H, p, 0, size); const stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W >= 3000 ? 90e6 : 40e6 }), chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; }); rec.start(); const total = n * loops, t0 = performance.now();
+  for (let k = 0; k < total; k++) {
+    render(ctx, W, H, p, (k % n) / n, size); track.requestFrame();
+    const wait = t0 + (k + 1) * 1000 / fps - performance.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait)); else await new Promise(r => setTimeout(r));
+    if (k % 5 === 0) st.textContent = `Recording ${Math.round(100 * k / total)}% …`;
+  }
+  await new Promise(r => setTimeout(r, 200)); rec.stop(); await done;
+  const ext = mime.includes("mp4") ? "mp4" : "webm", blob = new Blob(chunks, { type: mime.split(";")[0] }), url = URL.createObjectURL(blob), name = `${p.text.replace(/\W+/g, "-")}-weight-wave-${W}x${H}.${ext}`;
+  const a = document.createElement("a"); a.href = url; a.download = name; a.textContent = `Download ${name} (${(blob.size / 1048576).toFixed(1)} MB)`; $("out").replaceChildren(a); a.click();
+  st.textContent = `Done: ${(total / fps).toFixed(1)} s ${ext.toUpperCase()}, ${W}×${H}.` + (ext === "webm" ? " This browser only makes WebM; Chrome makes MP4." : ""); btn.disabled = false;
+});
+/* ---------- live-type page: the same animation as real text in a standalone HTML file (the font is inside it); open it full screen, or screen-record it at any size ---------- */
+$("html").addEventListener("click", () => {
+  const p = P(), name = `${p.text.replace(/\W+/g, "-")}-live-type.html`;
+  const cfg = JSON.stringify({ text: p.text, wmin: p.wmin, wmax: p.wmax, sigma: p.sigma, hold: p.hold, secs: p.secs, fill: p.fill, vpos: p.vpos, swash: p.swash, fg: p.fg, bg: p.bg, clear: p.clear });
+  const page = `<!doctype html><html><head><meta charset="utf-8"><title>${p.text}</title><style>
+@font-face{font-family:G;src:url(data:font/ttf;base64,${FONT_B64}) format("truetype");font-weight:100 1000}
+html,body{margin:0;height:100%;overflow:hidden}body{display:grid;place-items:center;cursor:none}
+#t{font-family:G;font-optical-sizing:none;font-variation-settings:"opsz" 72;white-space:pre;line-height:1;position:absolute;left:50%;transform:translateX(-50%);text-rendering:geometricPrecision;font-kerning:none;will-change:transform}
+</style></head><body><div id="t"></div><script>
+const C=${cfg};document.body.style.background=C.clear?"transparent":C.bg;const el=document.getElementById("t");el.style.color=C.fg;el.style.fontFeatureSettings=C.swash?'"ss06" 1':"normal";
+const chars=[...C.text];chars.forEach(ch=>{const s=document.createElement("span");s.textContent=ch;el.appendChild(s)});const sp=[...el.children];
+function w(t){const n=chars.length,u=Math.max(0,Math.min(1,(t-C.hold)/(1-2*C.hold))),e=u*u*(3-2*u),c=-2.2+(n+4.4)*e;return chars.map((_,i)=>C.wmin+(C.wmax-C.wmin)*Math.exp(-Math.pow((i-c)/C.sigma,2)))}
+function fit(){let worst=0;const prev=el.style.fontSize;el.style.fontSize="200px";el.style.visibility="hidden";for(let k=0;k<60;k++){const ws=w(k/60);sp.forEach((s,i)=>s.style.fontVariationSettings='"wght" '+ws[i]+', "opsz" 72');worst=Math.max(worst,el.scrollWidth&&sp.reduce((a,s)=>a+s.getBoundingClientRect().width,0))}el.style.visibility="";return 200*innerWidth*C.fill/worst}
+let size=0;function layout(){size=fit();el.style.fontSize=size+"px";el.style.top=(innerHeight*C.vpos-size*.8)+"px"}
+document.fonts.ready.then(()=>{layout();addEventListener("resize",layout);const t0=performance.now();(function f(ts){const t=((ts-t0)/1000/C.secs)%1,ws=w(t);sp.forEach((s,i)=>s.style.fontVariationSettings='"wght" '+ws[i].toFixed(1)+', "opsz" 72');requestAnimationFrame(f)})(t0)});
+document.addEventListener("click",()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+<\/script></body></html>`;
+  const url = URL.createObjectURL(new Blob([page], { type: "text/html" })), a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  $("status").textContent = "Saved " + name + ". Open it in Chrome; click anywhere for full screen.";
+});
+$("png").addEventListener("click", () => { const [W, H] = $("res").value.split("x").map(Number), p = P(), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const k = (((performance.now() - t0) / 1000 / p.secs) % 1); render(cv.getContext("2d"), W, H, p, k, fitSize(p, W)); const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "frame.png"; a.click(); });
+</script>
+</body>
+</html>

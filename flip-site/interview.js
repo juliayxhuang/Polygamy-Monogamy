@@ -38,17 +38,19 @@
     function U() { return probe.getBoundingClientRect().width / 100; }
 
     /* ---- 1. equal gaps ---- */
+    var phone = window.matchMedia ? matchMedia("(max-width: 760px)") : { matches: false };   // on a phone the blocks that wrap their own text are measured, and the gaps are shorter
+    var GAP_M = 300;   // TBD: design units between blocks on a phone
     function layout() {
       var u = U(); if (!(u > 0)) return false;
-      var y = TOP, lastGap = GAP;
+      var GAPX = phone.matches ? GAP_M : GAP, y = TOP, lastGap = GAPX;
       [].forEach.call(stage.querySelectorAll("[data-blk]"), function (b) {
-        var gap = b.dataset.gapBefore ? +b.dataset.gapBefore : GAP;   // data-gap-before: a block that sits closer to the one above it
-        if (y !== TOP) y += gap - lastGap; lastGap = GAP;
+        var gap = b.dataset.gapBefore ? +b.dataset.gapBefore * (phone.matches ? GAP_M / GAP : 1) : GAPX;   // data-gap-before: a block that sits closer to the one above it
+        if (y !== TOP) y += gap - lastGap; lastGap = GAPX;
         b.style.setProperty("--y", y);
-        var h = b.dataset.h ? +b.dataset.h : b.getBoundingClientRect().height / u;
-        y += h + GAP;
+        var h = phone.matches && b.dataset.hmH ? +b.dataset.hmH : (b.dataset.h && !(phone.matches && b.hasAttribute("data-hm")) ? +b.dataset.h : b.getBoundingClientRect().height / u);
+        y += h + GAPX;
       });
-      stage.style.height = "calc(" + (y - GAP + END) + " * var(--u))";
+      stage.style.height = "calc(" + (y - GAPX + END) + " * var(--u))";
       endGap(stage);
       return true;
     }
@@ -202,11 +204,24 @@
     var pqs = [].slice.call(stage.querySelectorAll(".pq:not([data-static])")).map(function (pq) {
       var g = pq.closest(".grp"), qs = g.querySelectorAll(".quote"), ls = [];
       (function walk(n) { [].slice.call(n.childNodes).forEach(function (c) {
-        if (c.nodeType === 3) { var f = document.createDocumentFragment(); Array.from(c.data).forEach(function (ch) { var sp = document.createElement("span"); sp.className = "qch"; sp.textContent = ch; f.appendChild(sp); ls.push(sp); }); c.parentNode.replaceChild(f, c); }
+        if (c.nodeType === 3) { var f = document.createDocumentFragment(); (pq.classList.contains("pq-dlig") ? c.data.match(/st|ct|[\s\S]/g) : Array.from(c.data)).forEach(function (ch) { var sp = document.createElement("span"); sp.className = "qch"; sp.textContent = ch; f.appendChild(sp); ls.push(sp); }); c.parentNode.replaceChild(f, c); }
         else if (c.nodeType === 1 && !c.classList.contains("quote")) walk(c);
       }); })(pq);
       return { g: g, parts: (qs[0] ? [qs[0]] : []).concat(ls, qs[1] ? [qs[1]] : []) };
     });
+    /* the quote set with the frame's own letter-spacing: the values are applied in pixels (so every browser takes them), and the closing mark sits right after the last letter */
+    var dligs = [].slice.call(stage.querySelectorAll(".pq-dlig"));
+    function fitQuotes() {
+      var u = U(); if (!(u > 0)) return;
+      dligs.forEach(function (p) {
+        var all = [].slice.call(p.querySelectorAll("[data-ls]")), mean = all.reduce(function (t, s) { return t + +s.dataset.ls; }, 0) / (p.textContent.length || 1);
+        all.forEach(function (s) { s.style.letterSpacing = ((mean + LS_DRAMA * (+s.dataset.ls - mean)) * u).toFixed(3) + "px"; });   // LS_DRAMA: how much further than the frame each letter's spacing is pushed from the average
+        var g = p.closest(".grp"), q = g.querySelectorAll(".quote")[1]; if (!q || phone.matches) { if (q) q.style.removeProperty("--rx"); return; }
+        var rg = document.createRange(); rg.selectNodeContents(p); var gr = g.getBoundingClientRect();
+        q.style.setProperty("--rx", ((rg.getBoundingClientRect().right - gr.left) / u + QUOTE_GAP).toFixed(1));
+      });
+    }
+    var QUOTE_GAP = 6, LS_DRAMA = 3.2;   // TBD: design units between the last letter and the closing mark
     function updateQuote() {
       pqs.forEach(function (o) {
         var p = prog(o.g), N = o.parts.length - 1;
@@ -336,7 +351,7 @@
 
     /* ---- 14. ring text ("Centering my life around one", the clock): its letters fade in one after another round the circle, starting from the first; a ring with a speed keeps circling ---- */
     var rings = [].slice.call(stage.querySelectorAll(".rt")).map(function (el) {
-      var o = { el: el, text: el.dataset.text, ls: [], adv: [], max: 0, rot: 0, fs: +el.dataset.fs || 65, speed: +el.dataset.speed || 0, start: +(el.dataset.start || -90), fill: +el.dataset.fill || .95, opsz: +el.dataset.opsz || 12, r: 0 };
+      var o = { el: el, text: el.dataset.text, ls: [], adv: [], max: 0, rot: 0, fs0: +el.dataset.fs || 65, fs: +el.dataset.fs || 65, fm: +el.dataset.fm || 1, speed: +el.dataset.speed || 0, start: +(el.dataset.start || -90), fill: +el.dataset.fill || .95, opsz: +el.dataset.opsz || 12, r: 0 };
       Array.from(el.dataset.text).forEach(function (c) { var s = document.createElement("span"); s.className = "rt-l"; s.textContent = c; s.style.fontSize = "calc(" + o.fs + " * var(--u))"; s.style.fontVariationSettings = '"opsz" ' + o.opsz; el.appendChild(s); o.ls.push(s); });
       return o;
     });
@@ -352,6 +367,7 @@
         var node = o.meas.firstChild, rg = document.createRange(), xs = [];   // the whole phrase laid out once: each letter's advance is its real, kerned, fractional width
         for (var q = 0; q <= o.text.length; q++) { if (q < o.text.length) { rg.setStart(node, q); rg.setEnd(node, q + 1); xs.push(rg.getBoundingClientRect().left); } else { rg.setStart(node, q - 1); rg.setEnd(node, q); xs.push(rg.getBoundingClientRect().right); } }
         if (o.c === undefined) o.c = baseOffset(o.el, "line-height:1;font-size:100px;font-weight:350;font-variation-settings:'opsz' " + o.opsz);
+        o.fs = o.fs0 * (phone.matches ? o.fm : 1); o.ls.forEach(function (s) { s.style.fontSize = "calc(" + o.fs + " * var(--u))"; }); if (o.meas) o.meas.style.fontSize = "calc(" + o.fs + " * var(--u))";
         o.adv = o.text.split("").map(function (c, q) { return (xs[q + 1] - xs[q]) / u; });
         var total = o.adv.reduce(function (a, b) { return a + b; }, 0);
         o.r = total / (2 * Math.PI * o.fill);                    // the baseline radius, so the phrase fills the circle
@@ -480,11 +496,12 @@
     var queued = false;
     function refresh() {
       if (queued) return; queued = true;
-      requestAnimationFrame(function () { queued = false; if (layout()) { positionBig(); buildSwirl(); layoutSpiral(); buildHook(); measure(); place(); updateSpiral(); updateGrow(); updateQuote(); updateHook(); updateBig(); updatePower(); updateBigType(); updateFall(); updateBoxes(); layoutRings(); layoutQdraws(); measureOri(); placeOri(); drawRings(); updateBites(); updateQdraws(); } });
+      requestAnimationFrame(function () { queued = false; if (layout()) { positionBig(); buildSwirl(); layoutSpiral(); buildHook(); measure(); place(); updateSpiral(); updateGrow(); updateQuote(); updateHook(); updateBig(); updatePower(); updateBigType(); updateFall(); updateBoxes(); fitQuotes(); layoutRings(); layoutQdraws(); measureOri(); placeOri(); drawRings(); updateBites(); updateQdraws(); } });
     }
     if (window.ResizeObserver) new ResizeObserver(refresh).observe(stage);
+    addEventListener("load", function () { refresh(); setTimeout(refresh, 500); });
     addEventListener("resize", function () { if (S) { S.u = U(); draw(rot); } refresh(); });
-    addEventListener("scroll", function () { place(); updateSpiral(); updateGrow(); updateQuote(); updateHook(); updateBig(); updatePower(); updateBigType(); updateFall(); updateBoxes(); placeOri(); drawRings(); updateBites(); updateQdraws(); if (S) draw(rot); }, { passive: true });
+    addEventListener("scroll", function () { fitQuotes(); place(); updateSpiral(); updateGrow(); updateQuote(); updateHook(); updateBig(); updatePower(); updateBigType(); updateFall(); updateBoxes(); placeOri(); drawRings(); updateBites(); updateQdraws(); if (S) draw(rot); }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
     refresh();
     setTimeout(refresh, 400); setTimeout(refresh, 1500);
