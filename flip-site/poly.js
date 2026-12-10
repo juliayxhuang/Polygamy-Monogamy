@@ -176,8 +176,8 @@
   }
   cats.forEach(c => c.addEventListener("click", () => { if (!open) show(c); }));
   // "?" opens the page about the board; Back closes it
-  function openInfo() { if (open) return; setMenu(false); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
-  function closeInfo() { stage.classList.remove("info"); info.hidden = true; close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); }
+  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
+  function closeInfo() { stage.classList.remove("info"); info.hidden = true; if (!open) { close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); } }   // from a category page, Back returns to that category
   helpBtn.addEventListener("click", openInfo);
   if (mono && window.pmOrnament) { const t = info.querySelector(".bm-title"); if (t) { pmOrnament.attach(t, "above"); pmOrnament.pin(t, true); } }   // the ornament over the title of the "?" page stays
   // clicking anywhere that is not a button does what Back does

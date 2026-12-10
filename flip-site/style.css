@@ -591,3 +591,5 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   .stage[data-flow] .grp:has(> .rel.pq) .quote { font-size: calc(130 * var(--u)); display: inline-block; line-height: 0; vertical-align: -.25em; letter-spacing: -.05em; }
   .stage[data-flow] .grp:has(> .rel.pq) .pq { line-height: 1; white-space: normal; text-wrap: balance; }
 }
+
+.stage.info .bord-opts, .stage.info .bord-notes { visibility: hidden; }   /* the "?" page covers a category page too */
