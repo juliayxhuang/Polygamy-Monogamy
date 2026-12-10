@@ -70,6 +70,7 @@
     var live = false, loop = 0;
     function interact() {
       if (live) return; live = true; done_all();
+      if (window.matchMedia && (matchMedia("(max-width: 760px)").matches || matchMedia("(hover: none)").matches)) return;   // no pointer effect on a phone
       var nr2 = nav.getBoundingClientRect();
       function paint(ts) {
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);

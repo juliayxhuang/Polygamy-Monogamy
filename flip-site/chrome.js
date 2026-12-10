@@ -27,7 +27,30 @@
   box.innerHTML = poly + mono;
   turn.prepend(...box.children);
 
-  document.querySelectorAll(".chrome-menu").forEach(b => b.addEventListener("click", () => { document.querySelectorAll(".chrome-nav").forEach(n => { n.hidden = false; }); if (window.pmNavOpen) window.pmNavOpen(document.querySelector(".chrome-nav-p")); }));
+  /* On a phone the menu page is re-arranged to fill the screen: the scale is set in CSS (--nav-canvas-m-tbd); here each group of words is moved so the groups are spread down the page.
+     The original positions are kept, so on a wide window everything goes back to the design. */
+  const NAV_CANVAS = 830, phoneMQ = matchMedia("(max-width: 760px)");
+  function layoutNavPhone(nav) {
+    if (!nav) return;
+    [].forEach.call(nav.querySelectorAll(".g, a.abs, a.abs-c"), e => {
+      if (e.dataset.oy === undefined) { e.dataset.ox = e.style.getPropertyValue("--x"); e.dataset.oy = e.style.getPropertyValue("--y"); }
+      if (e.dataset.ox) e.style.setProperty("--x", e.dataset.ox); e.style.setProperty("--y", e.dataset.oy);
+    });
+    if (!phoneMQ.matches) return;
+    const w = nav.clientWidth, H = nav.clientHeight, u = w / (nav.classList.contains("chrome-nav-m") ? 520 : NAV_CANVAS), Hu = H / u, nr = nav.getBoundingClientRect();
+    if (nav.classList.contains("chrome-nav-p")) {
+      const gl = [].slice.call(nav.querySelectorAll("a.glyphs")), names = [].slice.call(nav.querySelectorAll("a.abs"));
+      if (gl.length < 3) return;
+      const cl = [{ els: [].slice.call(gl[0].querySelectorAll(".g")).concat(names), cx: 0 }, { els: [].slice.call(gl[1].querySelectorAll(".g")), cx: 40 }, { els: [].slice.call(gl[2].querySelectorAll(".g")), cx: 0 }];
+      cl.forEach(c => { let l = 1e9, r = -1e9, t = 1e9, b = -1e9; c.els.forEach(e => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); }); c.cx0 = ((l + r) / 2 - nr.left - w / 2) / u; c.top0 = (t - nr.top) / u; c.h = (b - t) / u; });
+      const TOP = 190, BOT = 100, gap = Math.max(20, (Hu - TOP - BOT - cl.reduce((s, c) => s + c.h, 0)) / (cl.length - 1)); let y = TOP;
+      cl.forEach(c => { const dx = c.cx - c.cx0, dy = y - c.top0; y += c.h + gap; c.els.forEach(e => { e.style.setProperty("--x", (parseFloat(e.dataset.ox) + dx).toFixed(1)); e.style.setProperty("--y", (parseFloat(e.dataset.oy) + dy).toFixed(1)); }); });
+    } else {
+      const items = [].slice.call(nav.querySelectorAll("a.abs-c")), y0 = 150, span = Math.max(300, Hu - 150 - 130), oy = items.map(e => parseFloat(e.dataset.oy)), lo = Math.min.apply(null, oy), hi = Math.max.apply(null, oy);
+      items.forEach((e, i) => e.style.setProperty("--y", (y0 + (oy[i] - lo) * span / (hi - lo)).toFixed(1)));
+    }
+  }
+  document.querySelectorAll(".chrome-menu").forEach(b => b.addEventListener("click", () => { document.querySelectorAll(".chrome-nav").forEach(n => { n.hidden = false; layoutNavPhone(n); }); if (window.pmNavOpen) window.pmNavOpen(document.querySelector(".chrome-nav-p")); }));
   document.querySelectorAll(".chrome-close").forEach(b => b.addEventListener("click", () => { document.querySelectorAll(".chrome-nav").forEach(n => { n.hidden = true; }); }));
   addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".chrome-nav").forEach(n => { n.hidden = true; }); });
 
@@ -83,9 +106,9 @@
     btn.addEventListener("pointerenter", on); btn.addEventListener("pointerleave", off); btn.addEventListener("focus", on); btn.addEventListener("blur", off);
   };
   const centred = btn => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = (getComputedStyle(btn).display === "grid" ? "display:grid;place-items:center" : "display:flex;align-items:center;justify-content:center") + ";line-height:inherit"; return o; };   // laid out the same way as the button itself, so the blue copy sits exactly on the black one
-  document.querySelectorAll(".bord-close, .bord-help").forEach(btn => wipe(btn, () => centred(btn)));
-  document.querySelectorAll(".bord-share").forEach(btn => wipe(btn, () => { const o = document.createElement("div"), s = document.createElement("span"); s.textContent = btn.textContent; o.appendChild(s); o.style.cssText = "display:grid;place-items:center"; return o; }));
-  document.querySelectorAll(".bord-share-menu button").forEach(btn => { btn.style.position = "relative"; wipe(btn, () => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = "display:flex;align-items:center;justify-content:flex-end"; return o; }); });
+  document.querySelectorAll(".p .bord-close, .p .bord-help").forEach(btn => wipe(btn, () => centred(btn)));
+  document.querySelectorAll(".p .bord-share").forEach(btn => wipe(btn, () => { const o = document.createElement("div"), s = document.createElement("span"); s.textContent = btn.textContent; o.appendChild(s); o.style.cssText = "display:grid;place-items:center"; return o; }));
+  document.querySelectorAll(".p .bord-share-menu button").forEach(btn => { btn.style.position = "relative"; wipe(btn, () => { const o = document.createElement("span"); o.textContent = btn.textContent; o.style.cssText = "display:flex;align-items:center;justify-content:flex-end"; return o; }); });
 
   /* The menu links get the same wipe: a random colour on the polygamy side, black with white type on the monogamy side. */
   document.querySelectorAll(".chrome-nav a").forEach(link => {

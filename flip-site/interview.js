@@ -27,6 +27,14 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
   });
   stages.forEach(init);
+  /* reveal only once laid out and the fonts are in, so the unpositioned page never flashes (CSS hides it until html.pm-laid) */
+  (function () {
+    var shown = false;
+    function show() { if (shown) return; shown = true; document.documentElement.classList.add("pm-laid"); }
+    function after() { requestAnimationFrame(function () { requestAnimationFrame(show); }); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(after); else after();
+    setTimeout(show, 2000);   // safety net
+  })();
 
   function init(stage) {
     var GAP = +stage.dataset.gap || 560, TOP = +stage.dataset.top || 638, END = +stage.dataset.end || 66;
@@ -478,7 +486,7 @@
     }
     function updateQdraws() {
       qdraws.forEach(function (o) {
-        var p = reduce ? 1 : prog(o.el, .5, 1), n = o.spans.length, K = Math.min(1, 40 / n);   // marks draw one after another, from the text outward; no more than ~40 marks' worth of scrolling
+        var p = reduce ? 1 : prog(o.el, phone.matches ? .2 : .5, 1), n = o.spans.length, K = Math.min(1, 40 / n);   // marks draw one after another, from the text outward; no more than ~40 marks' worth of scrolling
         o.spans.forEach(function (t, k) {
           var i = o.rtl ? n - 1 - k : k, a = (1 - .2) * i / n, q = seg(p, a, a + .2), f = seg(p, a + .12, a + .2);
           t.style.strokeDashoffset = ((1 - q) * QD_LEN * u0()).toFixed(1) + "px";

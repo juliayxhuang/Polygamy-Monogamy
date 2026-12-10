@@ -1,14 +1,15 @@
 /* Interactions built from the Figma frames: the polygamy smorgasbord. */
 (() => {
+  [document.getElementById("p-bord"), document.getElementById("m-bord")].forEach(st => { if (st) setup(st); });
+  function setup(stage) {
   /* Smorgasbord (polygamy): click a category, click options, then click how you feel about each one. Answers are kept for this visit (this tab). */
-  const stage = document.getElementById("p-bord");
-  if (!stage) return;
+  const mono = stage.id === "m-bord";   // the monogamy board: no swashes, no colour; italics on hover and a drawn ornament for a choice
   const ZOOM = 2.5;
-  const CIRCLE = { cx: -20, cy: 490, rx: 400, ry: 195 };   // TBD: where the category name sits (design units from the middle of the page / the top) and the base half-width / half-height of the ring the options sit on (Figma 18029:1022)
+  const CIRCLE = { cx: mono ? 0 : -20, cy: mono ? 470 : 490, rx: 400, ry: 195 };   // TBD: where the category name sits (design units from the middle of the page / the top) and the base half-width / half-height of the ring the options sit on (Figma 18029:1022)
   const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden;width:calc(100 * var(--u));height:0;left:0;top:0"; stage.appendChild(probe);
   const U = () => probe.getBoundingClientRect().width / 100 || 1;                                  // TBD: how far the category zooms
-  const KEY = "pm-bord-answers";
-  const NOTES = ["Yes", "Maybe", "Maybe In The Future", "Let's Talk", "Definitely No"];   // the suggested notations from the smorgasbord image
+  const KEY = mono ? "pm-bord-answers-m" : "pm-bord-answers";
+  const NOTES = mono ? ["Yes", "Maybe", "Maybe in the Future", "Let’s talk", "Definitely no"] : ["Yes", "Maybe", "Maybe In The Future", "Let's Talk", "Definitely No"];   // the suggested notations from the smorgasbord image
 
   // Categories and the options inside them. Options come from the three smorgasbord images; where they overlapped, each is listed once.
   const OPTS = {
@@ -49,13 +50,15 @@
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} renderPrint(); };
   const cats = [...stage.querySelectorAll(".cat")];
   const count = k => Object.keys(answers[k] || {}).length;
-  const refresh = () => cats.forEach(c => c.classList.toggle("filled", count(c.dataset.cat) > 0));
+  const orn = (el, on) => { if (mono && window.pmOrnament) pmOrnament.pin(el, on); };   // monogamy: a finished choice keeps the ornament on top
+  if (mono && window.pmOrnament) cats.forEach(c => pmOrnament.attach(c, "above"));
+  const refresh = () => cats.forEach(c => { const f = count(c.dataset.cat) > 0; c.classList.toggle("filled", f); orn(c, f); });
 
   const lines = () => Object.keys(OPTS).filter(k => count(k)).map(k => ({ title: TITLES[k], items: Object.entries(answers[k]) }));
   const asText = () => lines().map(g => g.title + "\n" + g.items.map(([o, n]) => "  " + o + ": " + n).join("\n")).join("\n\n");
 
   // Print version (shown only when printing)
-  const printBox = document.createElement("div"); printBox.id = "bord-print"; document.body.appendChild(printBox);
+  const printBox = document.createElement("div"); printBox.className = mono ? "m" : "p"; printBox.id = "bord-print"; document.body.appendChild(printBox);
   function renderPrint() {
     printBox.replaceChildren();
     lines().forEach(g => {
@@ -112,8 +115,9 @@
       const o = b.dataset.opt, n = (answers[k] || {})[o];
       b.classList.toggle("filled", !!n); b.classList.toggle("on", active === o);
       b.querySelector(".note").textContent = n || "";
+      orn(b, !!n);
     });
-    [...notes.children].forEach(b => b.classList.toggle("on", !!active && (answers[k] || {})[active] === b.dataset.note));
+    [...notes.children].forEach(b => { const on = !!active && (answers[k] || {})[active] === b.dataset.note; b.classList.toggle("on", on); orn(b, on); });
     notes.style.visibility = active ? "visible" : "hidden";
   }
 
@@ -128,6 +132,7 @@
       b.type = "button"; b.className = "t"; b.dataset.opt = text;
       b.append(text); const note = document.createElement("span"); note.className = "note"; b.appendChild(note);
       b.addEventListener("click", () => { active = active === text ? null : text; paintOptions(); });
+      if (mono && window.pmOrnament) pmOrnament.attach(b, "above");
       opts.appendChild(b);
     });
     notes.replaceChildren();
@@ -140,6 +145,7 @@
         if (answers[k][active] === text) delete answers[k][active]; else answers[k][active] = text;
         save(); paintOptions(); refresh();
       });
+      if (mono && window.pmOrnament) pmOrnament.attach(b, "above");
       notes.appendChild(b);
     });
     // the options circle the category name: an ellipse round it, grown until no label touches another or the name
@@ -172,6 +178,7 @@
   function openInfo() { if (open) return; setMenu(false); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
   function closeInfo() { stage.classList.remove("info"); info.hidden = true; close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); }
   helpBtn.addEventListener("click", openInfo);
+  if (mono && window.pmOrnament) { const t = info.querySelector(".bm-title"); if (t) { pmOrnament.attach(t, "above"); pmOrnament.pin(t, true); } }   // the ornament over the title of the "?" page stays
   // clicking anywhere that is not a button does what Back does
   let openedAt = 0; const stamp = () => { openedAt = performance.now(); };
   cats.forEach(c => c.addEventListener("click", stamp, true)); helpBtn.addEventListener("click", stamp, true);
@@ -187,4 +194,5 @@
   const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); }); };
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats);
   refresh(); renderPrint();
+  }
 })();

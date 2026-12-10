@@ -157,7 +157,7 @@ html[data-side="mono"] body.designed-m #turn { padding: 0; }
 
 /* Smorgasbord fits the window: no scrolling. Everything scales with the smaller of the window's width and height. */
 :root { --ux: min(100vw / 1512, 100dvh / 982); }
-html[data-side="poly"] body.fit #turn { min-height: 0; height: 100dvh; overflow: hidden; }
+html[data-side="poly"] body.fit #turn, html[data-side="mono"] body.fit #turn { min-height: 0; height: 100dvh; overflow: hidden; }
 .stage.stage-fit { height: 100dvh; min-height: 0; --u: min(100cqw / 1512, 100dvh / 982); }
 .stage-fit .bord-opts { top: calc(360 * var(--u)); }
 .stage-fit .bord-opts button { font-size: calc(32 * var(--u)); }
@@ -389,17 +389,19 @@ html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
   /* a quote that is a row of its own parts on the desktop (mark, line, mark) reads as one wrapping line */
   .stage[data-flow] .grp:has(> .pq-dlig) { left: var(--gm); width: calc(811 * var(--u)); }
   .stage[data-flow] .grp:has(> .pq-dlig) > .rel { position: static; display: inline; }
-  .stage[data-flow] .grp:has(> .pq-dlig) .quote { font-size: calc(var(--quote-mark-m-tbd, 90) * var(--u)); }
-  .stage[data-flow] .grp:has(> .pq-dlig) .pq-dlig { font-size: calc(var(--pq-fs-m-tbd, 44) * var(--u)); white-space: normal; text-wrap: balance; }
+  .stage[data-flow] .grp:has(> .pq-dlig) .quote { font-size: calc(130 * var(--u)); display: inline-block; line-height: 0; vertical-align: -.25em; letter-spacing: -.05em; }   /* the same marks as "So I think it's been brewing…" */
+  .stage[data-flow] .grp:has(> .pq-dlig) .pq-dlig { font-size: calc(65 * var(--u)); line-height: 1 !important; text-align: left; white-space: normal; text-wrap: balance; }   /* the same size and line height as the brewing quote */
   /* the chains of marks around a closing quote: one row above, one row below, running off the edge */
   .stage[data-flow] .grp > .qdraw-l, .stage[data-flow] .grp > .qdraw:not(.qdraw-l) { position: relative; display: block; left: 0; right: auto; top: 0; margin: 0; width: 100% !important; height: calc(150 * var(--u)); overflow: hidden; }
+  .stage[data-flow] .grp > .qdraw-l { margin-left: calc(-1 * var(--gm)); width: calc(100% + var(--gm)) !important; }   /* the chains of marks run to the edges of the screen */
+  .stage[data-flow] .grp > .qdraw:not(.qdraw-l) { width: calc(100% + var(--gm)) !important; }
   .stage[data-flow] .grp > .qdraw-l svg { position: absolute; right: 0; top: 0; }
   .stage[data-flow] .grp > .qdraw:not(.qdraw-l) svg { position: absolute; left: 0; top: 0; }
 }
 @media (max-width: 760px) {
   .stage[data-flow] .grp:has(.hand) { left: calc(50% - 1 * var(--u)); }
   .stage[data-flow] .hand-i { font-size: calc(29 * var(--u)); }
-  .stage[data-flow] .grp > .rel.t65:not(.pq) { left: 0; width: calc(811 * var(--u)); white-space: normal; }   /* a big line under a ring wraps instead of running off the screen */
+  .stage[data-flow] .grp > .rel.t65:not(.pq) { left: 0; width: calc(811 * var(--u)); white-space: nowrap; font-size: calc(var(--ring-line-m-tbd, 52) * var(--u)); }   /* "doesn't really make sense to me," fits on one line */   /* a big line under a ring wraps instead of running off the screen */
 }
 @media (max-width: 760px) {
   .stage[data-flow] .grp:has(> .qdraw) > .rel-p { position: static; width: auto; margin: calc(12 * var(--u)) 0; }
@@ -486,3 +488,73 @@ html[data-side="poly"] .stage.s-gold { background: var(--poly-gold); }
 html.pm-nav-open #turn { visibility: hidden; }
 html[data-side="poly"].pm-nav-open, html[data-side="poly"].pm-nav-open body { background: var(--poly-pink) !important; }
 html.pm-nav-open .chrome-nav { visibility: visible; }
+
+@media (max-width: 760px) {
+  .stage[data-flow] h1.abs { left: var(--gm); }   /* the interviewee's name sits on the text's left edge */
+  /* the top bar and its buttons are bigger on a phone */
+  :root { --uw: calc(100vw / var(--bar-canvas-m-tbd, 700)); }
+  .chrome-nav-p { --u: calc(100cqw / var(--nav-canvas-m-tbd, 830)); }
+  .chrome-nav-m { --u: calc(100cqw / var(--nav-canvas-mono-m-tbd, 520)); }
+}
+
+@media (max-width: 760px) {
+  /* the "power" glyph row sits in the column on a phone instead of hanging in the left margin */
+  .stage[data-flow] .pw { height: auto; display: flex; justify-content: space-between; align-items: flex-end; margin: calc(30 * var(--u)) 0; }
+  .stage[data-flow] .pw .pw-g { position: relative; left: auto; top: auto; font-size: calc(var(--pw-m-tbd, 120) * var(--u)); }
+  /* the big glyph words: a long word is set a little smaller so it stays on one line, and the paragraph below follows it instead of sitting over it */
+  .stage[data-flow] .iw-set:has(> .iw:nth-child(7)) .rel.iw { font-size: calc(var(--iw-long-m-tbd, 100) * var(--u)); }
+  .stage[data-flow] .grp:has(> .iw-set) > .rel-p { position: static; width: auto; margin: 0 0 calc(40 * var(--u)); }
+}
+
+@media (max-width: 760px) {
+  /* monogamy interviews on a phone: the column uses the width of the screen and the text is a readable size */
+  .m .stage .m-col { margin-left: var(--gutter-mono-m-tbd, 20px); width: calc(100% - 2 * var(--gutter-mono-m-tbd, 20px)); font-size: var(--text-mono-m-tbd, 16px); }
+  .m .stage .m-col .pair { margin-bottom: calc(180 * var(--u)); }
+  .m .stage h1.abs-c { font-size: var(--name-mono-m-tbd, 26px); }
+  .m .stage .btt { font-size: var(--text-mono-m-tbd, 16px); }
+}
+@media (max-width: 760px) { .chrome-nav-m .chrome-close-m { font-size: calc(40 * var(--u)); } }
+
+/* interview pages: stay hidden until interview.js has laid them out (no flash of stacked text) */
+html:not(.pm-laid) .stage[data-flow] { visibility: hidden; }
+
+/* ---- Monogamy smorgasbord (Figma 20092:3437, 20092:3564): black on white, no swashes. Hover turns a word italic; a finished choice keeps the drawn ornament on top. ---- */
+#m-bord { --bord-hover-main-tbd: #000; --bord-hover-green-tbd: #000; --bord-answered-tbd: #000; --bord-filled-tbd: #000; font-feature-settings: normal; background: #fff; }
+#m-bord .bord-mark-m { top: calc(480 * var(--u)); height: auto; text-align: center; }
+#m-bord .bord-mark-m span { position: static; display: block; font-style: italic; font-weight: 350; font-variation-settings: "opsz" 72; font-size: calc(var(--mono-bord-title-tbd, 150) * var(--u)); line-height: 1; font-feature-settings: normal; transform: translateY(-50%); }   /* TBD: size of the big italic word in the middle */
+#m-bord .bord-help.t, #m-bord .bord-share span { font-feature-settings: normal; }
+#m-bord .bord-close { font-feature-settings: normal; }
+#m-bord .bord-opts button { font-size: calc(26 * var(--u)); }
+#m-bord .bord-opts .note { font-size: calc(22 * var(--u)); }
+@media (hover: hover) {
+  #m-bord .cat:not(.on):hover, #m-bord .cat:not(.on):focus-visible,
+  #m-bord .bord-opts button:hover, #m-bord .bord-opts button:focus-visible,
+  #m-bord .bord-notes button:hover, #m-bord .bord-notes button:focus-visible,
+  #m-bord .bord-close:hover, #m-bord .bord-close:focus-visible,
+  #m-bord .bord-help:hover, #m-bord .bord-help:focus-visible,
+  #m-bord .bord-share:hover, #m-bord .bord-share:focus-visible,
+  #m-bord .bord-share-menu button:hover, #m-bord .bord-share-menu button:focus-visible { font-style: italic; color: #000; }
+}
+#m-bord .cat.on .orn { display: none; }
+#m-bord .cat .orn { top: calc(var(--orn-cat-top-tbd, -20) * var(--u)); }
+#m-bord .bord-opts .orn { top: calc(var(--orn-opt-top-tbd, -24) * var(--u)); }
+#m-bord .bord-notes .orn { top: calc(var(--orn-note-top-tbd, -20) * var(--u)); }
+#m-bord .cat .orn, #m-bord .bord-opts .orn, #m-bord .bord-notes .orn { width: calc(var(--orn-w-tbd, 100) * var(--u)); }
+#m-bord .bord-notes button { position: relative; }
+#m-bord .bord-opts button.on:not(.filled), #m-bord .bord-opts button.filled, #m-bord .bord-notes button.on { color: #000; }
+/* the "?" page: scrolls, since the frame is taller than the window */
+#m-bord .bord-info { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; background: #fff; text-align: center; --u: calc(100cqw / 1512); }
+#m-bord .bord-info[hidden] { display: none; }
+#m-bord .bm-page { position: relative; height: calc(1563 * var(--u)); }
+#m-bord .bm-title { position: absolute; left: 50%; top: calc(208 * var(--u)); transform: translateX(-50%); margin: 0; white-space: nowrap; font-size: calc(39 * var(--u)); font-style: italic; font-weight: 350; font-variation-settings: "opsz" 12; }
+#m-bord .bm-title .orn { top: calc(var(--orn-title-top-tbd, -56) * var(--u)); width: calc(150.59 * var(--u)); }
+#m-bord .bm-intro, #m-bord .bm-how { position: absolute; font-size: calc(26 * var(--u)); line-height: normal; font-weight: 350; font-variation-settings: "opsz" 12; }
+#m-bord .bm-intro { left: calc(50% - 429.5 * var(--u)); top: calc(324 * var(--u)); width: calc(859 * var(--u)); text-align: center; }
+#m-bord .bm-how { left: calc(50% - 236 * var(--u)); top: calc(972 * var(--u)); width: calc(473 * var(--u)); text-align: left; }
+#m-bord .bord-info p, #m-bord .bord-info ol { margin: 0; text-wrap: pretty; }
+#m-bord .bord-info ol { padding: 0 0 0 calc(39 * var(--u)); list-style: decimal; }
+#m-bord .bord-info li { text-wrap: pretty; }
+#m-bord .bord-info i { font-style: italic; }
+#m-bord.info .cat, #m-bord.info .bord-mark, #m-bord.info .bord-help, #m-bord.info .bord-share, #m-bord.info .bord-share-menu { opacity: 0; pointer-events: none; }
+html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { display: none !important; }
+#m-bord .cat.on { font-style: italic; }   /* the category name in the middle of its page: Book Italic */

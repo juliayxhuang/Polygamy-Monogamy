@@ -108,10 +108,18 @@
 
   window.pmOrnament = {
     warm: function () { prep(); },
+    /* keep the ornament showing (a finished choice) or let it go back to appearing on hover */
+    pin: function (el, on) {
+      var s = el.querySelector(":scope > .orn"); if (!s || !!el._ornPin === !!on) return;
+      el._ornPin = !!on;
+      [].forEach.call(s.querySelectorAll("path[fill='#000']"), function (b) { b.setAttribute("fill-opacity", on ? "1" : "0"); });
+      s.style.transition = "none"; s.style.opacity = on ? "1" : "0";
+    },
     attach: function (el, where) {
       var o = build(where || "above"), anims = [], timer = 0; el.appendChild(o.svg);
       var pieceDur = ORN.ms * .55;
       el.addEventListener("pointerenter", function () {
+        if (el._ornPin) return;
         clearTimeout(timer); anims.forEach(function (a) { a.cancel(); }); anims = [];
         o.svg.style.transition = "none"; o.svg.style.opacity = "1";
         if (still) { o.bases.forEach(function (b) { b.setAttribute("fill-opacity", "1"); }); return; }
@@ -122,6 +130,7 @@
         });
       });
       el.addEventListener("pointerleave", function () {
+        if (el._ornPin) return;
         o.svg.style.transition = "opacity " + ORN.leaveMs + "ms linear"; o.svg.style.opacity = "0";
         timer = setTimeout(function () { anims.forEach(function (a) { a.cancel(); }); anims = []; o.bases.forEach(function (b) { b.setAttribute("fill-opacity", "0"); }); }, ORN.leaveMs + 20);
       });
