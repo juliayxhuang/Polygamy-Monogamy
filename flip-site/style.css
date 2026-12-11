@@ -578,13 +578,14 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   #m-bord .bord-share span { font-size: var(--bord-help-m-tbd, 40px); }
   #m-bord .bord-share-menu button.t { font-size: var(--bord-export-m-tbd, 22px); line-height: 1.5; }
   #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); }
-  #m-bord .bord-info { --pm: var(--gutter-mono-m-tbd, 20px); }
-  #m-bord .bm-page { height: auto; padding: 120px var(--pm) 90px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 36px; }
-  #m-bord .bm-title { position: relative; left: auto; top: auto; transform: none; white-space: normal; text-wrap: balance; font-size: var(--bord-info-title-m-tbd, 24px); text-align: center; }
-  #m-bord .bm-title .orn { top: -42px; width: 110px; }
-  #m-bord .bm-intro, #m-bord .bm-how { position: static; width: 100%; font-size: var(--bord-info-text-m-tbd, 17px); line-height: 1.35; }
-  #m-bord .bm-how { max-width: 340px; }
-  #m-bord .bord-info ol { padding-left: 28px; }
+  /* the "?" page (Figma 20107:147): ornament, two-line italic title, centred intro, "How to use it" at the left */
+  #m-bord .bord-info { --u: calc(100cqw / 393); }
+  #m-bord .bm-page { height: calc(832 * var(--u)); display: block; padding: 0; }
+  #m-bord .bm-title { position: absolute; left: 50%; top: calc(105 * var(--u)); width: calc(305 * var(--u)); transform: translateX(-50%); font-size: calc(var(--bord-m-info-title-tbd, 26) * var(--u)); line-height: 1.15; white-space: normal; text-wrap: balance; text-align: center; }
+  #m-bord .bm-title .orn { top: calc(-51 * var(--u)); width: calc(127 * var(--u)); }
+  #m-bord .bm-intro { position: absolute; left: calc(24 * var(--u)); top: calc(235 * var(--u)); width: calc(344 * var(--u)); font-size: calc(var(--bord-m-help-tbd) * var(--u)); line-height: normal; text-align: center; }
+  #m-bord .bm-how { position: absolute; left: calc(24 * var(--u)); top: calc(594 * var(--u)); width: calc(347 * var(--u)); max-width: none; font-size: calc(var(--bord-m-help-tbd) * var(--u)); line-height: normal; text-align: left; }
+  #m-bord .bord-info ol { padding-left: calc(19 * var(--u)); }
 }
 @media (max-width: 760px) {   /* mark, line, mark read as one centred line, like the brewing quote */
   .stage[data-flow] .grp:has(> .rel.pq) > .rel { position: static; display: inline; }
@@ -593,3 +594,34 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
 }
 
 .stage.info .bord-opts, .stage.info .bord-notes { visibility: hidden; }   /* the "?" page covers a category page too */
+
+/* ---- Smorgasbord on a phone (Figma iPhone 16 frames 20106:2, 20106:38, 20106:22): everything is laid out on a 393-unit-wide frame, 940 tall. The page scrolls a little if the screen is shorter. ---- */
+:root { --bord-m-cat-tbd: 14; --bord-m-opt-tbd: 15.5; --bord-m-note-tbd: 14.5; --bord-m-title-tbd: 30; --bord-m-help-tbd: 13.5; --bord-m-glyph-tbd: 72; }
+@media (max-width: 760px) {
+  html[data-side] body.fit #turn { height: auto; min-height: 0; overflow: visible; }
+  html.bord-zoomed { overflow: hidden; }
+  #p-bord, #m-bord { --u: calc(100cqw / 393); height: calc(940 * var(--u)); min-height: 100dvh; --opt-max-w-tbd: 130; --circle-cx-tbd: 0; --circle-cy-tbd: 366; }
+  #p-bord .cat, #m-bord .cat { left: calc(var(--mx, 0) * var(--u)); top: calc(var(--my, 0) * var(--u)); font-size: calc(var(--bord-m-cat-tbd) * var(--u)); }
+  #p-bord .bord-mark { top: 0; }
+  #p-bord .bord-mark span { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
+  #m-bord .bord-mark-m { top: calc(470 * var(--u)); }
+  #m-bord .bord-mark-m span { font-size: calc(var(--bord-m-mono-title-tbd, 52) * var(--u)); }
+  /* a category page: the name in the middle, its parts on a ring round it, the notes stacked underneath */
+  #p-bord .bord-opts button, #m-bord .bord-opts button { font-size: calc(var(--bord-m-opt-tbd) * var(--u)); }
+  #p-bord .bord-opts .note, #m-bord .bord-opts .note { font-size: calc(13 * var(--u)); }
+  #p-bord .bord-notes, #m-bord .bord-notes { top: calc(655 * var(--u)); flex-direction: column; flex-wrap: nowrap; align-items: center; gap: calc(14 * var(--u)); }
+  #p-bord .bord-notes button, #m-bord .bord-notes button { font-size: calc(var(--bord-m-note-tbd) * var(--u)); }
+  /* the "?" page */
+  #p-bord .bord-info { --lift: 0; height: calc(940 * var(--u)); }
+  #p-bord .bord-info .bi-title { left: 50%; transform: translateX(-50%); top: calc(46 * var(--u)); font-size: calc(26 * var(--u)); white-space: nowrap; }
+  #p-bord .bord-info .bi-glyphs span { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
+  #p-bord .bord-mark span, #p-bord .bord-info .bi-glyphs span { line-height: calc(108 * var(--u)); }   /* the same box height as the Figma text boxes */
+  #p-bord .bord-mark .flip180, #p-bord .bord-info .bi-glyphs .bi-flip { width: calc(81 * var(--u)); text-align: center; }
+  #p-bord .bord-info .bi-left, #p-bord .bord-info .bi-right { font-size: calc(var(--bord-m-help-tbd) * var(--u)); text-align: left; }
+  #p-bord .bord-info .bi-left { left: calc(24 * var(--u)); top: calc(338 * var(--u)); width: calc(344 * var(--u)); }
+  #p-bord .bord-info .bi-right { left: calc(24 * var(--u)); top: calc(697 * var(--u)); width: calc(347 * var(--u)); }
+}
+@media (max-width: 760px) {
+  #p-bord .bord-info .bi-left, #p-bord .bord-info .bi-right, #m-bord .bm-intro, #m-bord .bm-how { line-height: calc(18.9 * var(--u)); }
+  #p-bord .bord-info ol { padding-left: calc(19 * var(--u)); }
+}

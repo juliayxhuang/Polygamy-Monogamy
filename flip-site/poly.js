@@ -4,8 +4,10 @@
   function setup(stage) {
   /* Smorgasbord (polygamy): click a category, click options, then click how you feel about each one. Answers are kept for this visit (this tab). */
   const mono = stage.id === "m-bord";   // the monogamy board: no swashes, no colour; italics on hover and a drawn ornament for a choice
-  const ZOOM = 2.5;
-  const CIRCLE = { cx: mono ? 0 : -20, cy: mono ? 470 : 490, rx: 400, ry: 195 };   // TBD: where the category name sits (design units from the middle of the page / the top) and the base half-width / half-height of the ring the options sit on (Figma 18029:1022)
+  const phone = matchMedia("(max-width: 760px)");   // phone layout (Figma iPhone frames): the stage is 393 units wide
+  let ZOOM = 2.5, LIMX = 736, LIMRX = 700, LIMRY = 320;
+  const DESK = { cx: mono ? 0 : -20, cy: mono ? 470 : 490, rx: 400, ry: 195 }, PHONE = { cx: 0, cy: 366, rx: 125, ry: 120 };   // TBD: where the category name sits (design units from the middle of the page / the top) and the base half-width / half-height of the ring the options sit on
+  let CIRCLE = DESK;
   const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden;width:calc(100 * var(--u));height:0;left:0;top:0"; stage.appendChild(probe);
   const U = () => probe.getBoundingClientRect().width / 100 || 1;                                  // TBD: how far the category zooms
   const KEY = mono ? "pm-bord-answers-m" : "pm-bord-answers";
@@ -123,6 +125,8 @@
   }
 
   function show(cat) {
+    if (phone.matches) window.scrollTo(0, 0);   // the category page is laid out from the top of the stage
+    if (phone.matches) { ZOOM = 2.15; CIRCLE = PHONE; LIMX = stage.getBoundingClientRect().width / 2 / U() - 12; LIMRX = LIMX; LIMRY = 200; } else { ZOOM = 2.5; CIRCLE = DESK; LIMX = 736; LIMRX = 700; LIMRY = 320; }
     const r = cat.getBoundingClientRect(), s = stage.getBoundingClientRect();
     const u = U(), tx = s.left + s.width / 2 + CIRCLE.cx * u - (r.left + r.width / 2), ty = s.top + CIRCLE.cy * u - (r.top + r.height / 2);
     open = cat; active = null; stage.classList.add("zoomed"); document.documentElement.classList.add("bord-zoomed"); cat.classList.add("on");
@@ -155,8 +159,8 @@
     const titleHalfW = r.width * ZOOM / u / 2, titleHalfH = r.height * ZOOM / u / 2, sizes = kids.map(b => { const q = b.getBoundingClientRect(); return { w: q.width / u, h: q.height / u }; });
     let best = null;
     for (let k = 1; k <= 2.2 && !best; k += 0.05) {
-      const rx = Math.min(CIRCLE.rx * k, 700), ry = Math.min(CIRCLE.ry * k, 320);
-      const pts = kids.map((b, i) => { const ang = -Math.PI / 2 + 2 * Math.PI * i / N; let x = rx * Math.cos(ang), y = ry * Math.sin(ang), half = sizes[i].w / 2; x = Math.max(-736 + half - CIRCLE.cx, Math.min(736 - half - CIRCLE.cx, x)); return { x, y }; });
+      const rx = Math.min(CIRCLE.rx * k, LIMRX), ry = Math.min(CIRCLE.ry * k, LIMRY);
+      const pts = kids.map((b, i) => { const ang = -Math.PI / 2 + 2 * Math.PI * i / N; let x = rx * Math.cos(ang), y = ry * Math.sin(ang), half = sizes[i].w / 2; x = Math.max(-LIMX + half - CIRCLE.cx, Math.min(LIMX - half - CIRCLE.cx, x)); return { x, y }; });
       const box = (p, i) => ({ l: p.x - sizes[i].w / 2 - 14, r: p.x + sizes[i].w / 2 + 14, t: p.y - sizes[i].h / 2 - 6, b: p.y + sizes[i].h / 2 + 6 });
       let ok = true; const boxes = pts.map(box);
       for (let i = 0; i < N && ok; i++) {
@@ -176,7 +180,7 @@
   }
   cats.forEach(c => c.addEventListener("click", () => { if (!open) show(c); }));
   // "?" opens the page about the board; Back closes it
-  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
+  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); if (phone.matches) window.scrollTo(0, 0); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
   function closeInfo() { stage.classList.remove("info"); info.hidden = true; if (!open) { close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); } }   // from a category page, Back returns to that category
   helpBtn.addEventListener("click", openInfo);
   if (mono && window.pmOrnament) { const t = info.querySelector(".bm-title"); if (t) { pmOrnament.attach(t, "above"); pmOrnament.pin(t, true); } }   // the ornament over the title of the "?" page stays
@@ -192,7 +196,7 @@
   close.addEventListener("click", () => { if (stage.classList.contains("info")) closeInfo(); else hide(); });
   addEventListener("keydown", e => { if (e.key === "Escape") { if (stage.classList.contains("info")) closeInfo(); else hide(); setMenu(false); } });
   // the main page is laid out about the middle: each label is centred on its own x (data-cx), whatever its width
-  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); }); };
+  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.getBoundingClientRect().width / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", m[1]); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats);
   refresh(); renderPrint();
   }
