@@ -577,7 +577,7 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   #m-bord .bord-help.t { font-size: var(--bord-help-m-tbd, 40px); }
   #m-bord .bord-share span { font-size: var(--bord-help-m-tbd, 40px); }
   #m-bord .bord-share-menu button.t { font-size: var(--bord-export-m-tbd, 22px); line-height: 1.5; }
-  #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); right: 12px; }   /* "‹" in Gramercy, close to the right edge */
+  #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); right: 4px; }   /* "‹" in Gramercy, close to the right edge */
   /* the "?" page (Figma 20107:147): ornament, two-line italic title, centred intro, "How to use it" at the left */
   #m-bord .bord-info { --u: calc(100cqw / 393); }
   #m-bord .bm-page { height: calc(832 * var(--u)); display: block; padding: 0; }
@@ -596,14 +596,14 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
 .stage.info .bord-opts, .stage.info .bord-notes { visibility: hidden; }   /* the "?" page covers a category page too */
 
 /* ---- Smorgasbord on a phone (Figma iPhone 16 frames 20106:2, 20106:38, 20106:22): everything is laid out on a 393-unit-wide frame, 940 tall. The page scrolls a little if the screen is shorter. ---- */
-:root { --bord-m-cat-tbd: 14; --bord-m-opt-tbd: 15.5; --bord-m-note-tbd: 14.5; --bord-m-title-tbd: 30; --bord-m-help-tbd: 13.5; --bord-m-glyph-tbd: 72; }
+:root { --bord-m-cat-tbd: 14; --bord-m-opt-tbd: 15.5; --bord-m-note-tbd: 14.5; --bord-m-title-tbd: 30; --bord-m-help-tbd: 13.5; --bord-m-glyph-tbd: 54; }
 @media (max-width: 760px) {
   html[data-side] body.fit #turn { height: auto; min-height: 0; overflow: visible; }
   html.bord-zoomed { overflow: hidden; }
   #p-bord, #m-bord { --u: calc(100cqw / 393); height: calc(940 * var(--u)); min-height: 100dvh; --opt-max-w-tbd: 130; --circle-cx-tbd: 0; --circle-cy-tbd: 366; }
   #p-bord .cat, #m-bord .cat { left: calc(var(--mx, 0) * var(--u)); top: calc(var(--my, 0) * var(--u)); font-size: calc(var(--bord-m-cat-tbd) * var(--u)); }
   #p-bord .bord-mark { top: 0; }
-  #p-bord .bord-mark span { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
+  #p-bord .bord-mark span { left: calc(var(--mx) * var(--u)); top: calc((450 + (var(--my) - 450) * var(--bord-glyph-squeeze-tbd, .92)) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
   #m-bord .bord-mark-m { top: calc(470 * var(--u)); }
   #m-bord .bord-mark-m span { font-size: calc(var(--bord-m-mono-title-tbd, 52) * var(--u)); }
   /* a category page: the name in the middle, its parts on a ring round it, the notes stacked underneath */
@@ -612,14 +612,15 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   #p-bord .bord-notes, #m-bord .bord-notes { top: calc(655 * var(--u)); flex-direction: column; flex-wrap: nowrap; align-items: center; gap: calc(14 * var(--u)); }
   #p-bord .bord-notes button, #m-bord .bord-notes button { font-size: calc(var(--bord-m-note-tbd) * var(--u)); }
   /* the "?" page */
-  #p-bord .bord-info { --lift: 0; height: calc(940 * var(--u)); }
-  #p-bord .bord-info .bi-title { left: 50%; transform: translateX(-50%); top: calc(46 * var(--u)); font-size: calc(26 * var(--u)); white-space: nowrap; }
-  #p-bord .bord-info .bi-glyphs span { left: calc(var(--mx) * var(--u)); top: calc(var(--my) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
+  #p-bord .bord-info { --lift: 0; --info-down: 50; height: calc(1000 * var(--u)); }   /* TBD: --info-down moves the whole help page below the top bar */
+  #p-bord.info { height: calc(1000 * var(--u)); }
+  #p-bord .bord-info .bi-title { left: 50%; transform: translateX(-50%); top: calc(96 * var(--u)); font-size: calc(26 * var(--u)); white-space: nowrap; }
+  #p-bord .bord-info .bi-glyphs span { left: calc(var(--mx) * var(--u)); top: calc((var(--my) + var(--info-down)) * var(--u)); font-size: calc(var(--bord-m-glyph-tbd) * var(--u)); }
   #p-bord .bord-mark span, #p-bord .bord-info .bi-glyphs span { line-height: calc(108 * var(--u)); }   /* the same box height as the Figma text boxes */
   #p-bord .bord-mark .flip180, #p-bord .bord-info .bi-glyphs .bi-flip { width: calc(81 * var(--u)); text-align: center; }
   #p-bord .bord-info .bi-left, #p-bord .bord-info .bi-right { font-size: calc(var(--bord-m-help-tbd) * var(--u)); text-align: left; }
-  #p-bord .bord-info .bi-left { left: calc(24 * var(--u)); top: calc(338 * var(--u)); width: calc(344 * var(--u)); }
-  #p-bord .bord-info .bi-right { left: calc(24 * var(--u)); top: calc(697 * var(--u)); width: calc(347 * var(--u)); }
+  #p-bord .bord-info .bi-left { left: calc(24 * var(--u)); top: calc((338 + var(--info-down)) * var(--u)); width: calc(344 * var(--u)); }
+  #p-bord .bord-info .bi-right { left: calc(24 * var(--u)); top: calc((697 + var(--info-down)) * var(--u)); width: calc(347 * var(--u)); }
 }
 @media (max-width: 760px) {
   #p-bord .bord-info .bi-left, #p-bord .bord-info .bi-right, #m-bord .bm-intro, #m-bord .bm-how { line-height: calc(18.9 * var(--u)); }
@@ -629,3 +630,24 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
 /* About page (polygamy): words that answer the mouse (abouttext.js) */
 .p .about-text .aw { position: relative; white-space: nowrap; }
 .p .about-text .aw-o { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; clip-path: inset(-20% 100% -20% 0); white-space: nowrap; }
+
+/* phone: smaller ornament over finished categories / options so it sits above the word instead of covering it (TBD sizes) */
+@media (max-width: 760px) {
+  #m-bord .cat .orn, #m-bord .bord-opts .orn, #m-bord .bord-notes .orn { width: calc(var(--orn-w-phone-tbd, 58) * var(--u)); }
+  #m-bord .cat .orn { top: calc(var(--orn-cat-top-phone-tbd, -22) * var(--u)); }
+  #m-bord .bord-opts .orn { top: calc(var(--orn-opt-top-phone-tbd, -22) * var(--u)); }
+  #m-bord .bord-notes .orn { top: calc(var(--orn-note-top-phone-tbd, -20) * var(--u)); }
+}
+/* phone: the subcategory being answered is italic ("in progress"); once it has an answer the ornament stays over it ("completed") */
+@media (max-width: 760px) {
+  #p-bord .bord-opts button.on, #m-bord .bord-opts button.on { font-style: italic; }
+  #m-bord .bord-opts .orn, #m-bord .bord-notes .orn { width: calc(var(--orn-w-opt-phone-tbd, 42) * var(--u)); }
+  #m-bord .bord-opts .orn { top: calc(var(--orn-opt-top-phone-tbd, -18) * var(--u)); }
+  #m-bord .bord-notes .orn { top: calc(var(--orn-note-top-phone-tbd, -16) * var(--u)); }
+}
+
+/* phone, polygamy side: bottom buttons and export items the same size as the monogamy side, so nothing is cut off */
+@media (max-width: 760px) {
+  #p-bord .bord-help.t, #p-bord .bord-share span { font-size: var(--bord-help-m-tbd, 40px); }
+  #p-bord .bord-share-menu button.t, #m-bord .bord-share-menu button.t { font-size: var(--bord-export-tbd, 17px); line-height: 1.5; }
+}
