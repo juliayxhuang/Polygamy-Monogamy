@@ -110,7 +110,7 @@
 
   const opts = stage.querySelector(".bord-opts"), notes = stage.querySelector(".bord-notes"), close = stage.querySelector(".bord-close");
   let open = null, active = null;
-  if (mono) { const mq = matchMedia("(max-width: 760px)"), setBack = () => { close.textContent = mq.matches ? "<" : "Back"; close.setAttribute("aria-label", "Back"); }; setBack(); mq.addEventListener("change", setBack); }   // on a phone, Back is a "<"
+  if (mono) { const mq = matchMedia("(max-width: 760px)"), setBack = () => { close.textContent = mq.matches ? "\u2039" : "Back"; close.setAttribute("aria-label", "Back"); }; setBack(); mq.addEventListener("change", setBack); }   // on a phone, Back is a "<"
 
   function paintOptions() {
     const k = open.dataset.cat;
@@ -170,6 +170,14 @@
       }
       if (ok || k > 2.15) best = pts;
     }
+    if (phone.matches) {
+      // phone: the options sit in rows like the main board (up to 3 across, staggered by the row's count), half above the name and half below
+      const W = stage.getBoundingClientRect().width / u - 24, GAP = 16, ROW_H = 58, FIRST = titleHalfH + 34;   // TBD: row spacing and the gap between the name and its first row
+      const rowsOf = list => { const rows = []; let i = 0; while (i < list.length) { let n = Math.min(3, list.length - i); while (n > 1 && list.slice(i, i + n).reduce((t, k) => t + sizes[k].w, 0) + GAP * (n - 1) > W) n--; rows.push(list.slice(i, i + n)); i += n; } return rows; };
+      const idx = kids.map((_, i) => i), above = idx.slice(0, Math.ceil(N / 2)), below = idx.slice(Math.ceil(N / 2));
+      const put = (rows, sign) => rows.forEach((row, r) => row.forEach((k, j) => { best[k] = { x: ((j + .5) / row.length - .5) * W, y: sign * (FIRST + r * ROW_H) }; }));
+      best = []; put(rowsOf(above).reverse().reverse(), -1); put(rowsOf(below), 1);
+    }
     kids.forEach((b, i) => { b.style.setProperty("--px", best[i].x.toFixed(1)); b.style.setProperty("--py", best[i].y.toFixed(1)); });
     paintOptions(); opts.hidden = false; notes.hidden = false; close.hidden = false;
   }
@@ -196,7 +204,8 @@
   close.addEventListener("click", () => { if (stage.classList.contains("info")) closeInfo(); else hide(); });
   addEventListener("keydown", e => { if (e.key === "Escape") { if (stage.classList.contains("info")) closeInfo(); else hide(); setMenu(false); } });
   // the main page is laid out about the middle: each label is centred on its own x (data-cx), whatever its width
-  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.getBoundingClientRect().width / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", m[1]); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
+  const BORD_EDGE_SHIFT = 40;   // TBD: phone main board — how far each block of categories moves in from the top / bottom edge toward the middle word
+  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.getBoundingClientRect().width / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", m[1] + (m[1] < 470 ? BORD_EDGE_SHIFT : -BORD_EDGE_SHIFT)); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats);
   refresh(); renderPrint();
   }

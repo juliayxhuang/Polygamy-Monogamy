@@ -577,7 +577,7 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   #m-bord .bord-help.t { font-size: var(--bord-help-m-tbd, 40px); }
   #m-bord .bord-share span { font-size: var(--bord-help-m-tbd, 40px); }
   #m-bord .bord-share-menu button.t { font-size: var(--bord-export-m-tbd, 22px); line-height: 1.5; }
-  #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); }
+  #m-bord .bord-close { font-size: var(--bord-back-m-tbd, 40px); right: 12px; }   /* "‹" in Gramercy, close to the right edge */
   /* the "?" page (Figma 20107:147): ornament, two-line italic title, centred intro, "How to use it" at the left */
   #m-bord .bord-info { --u: calc(100cqw / 393); }
   #m-bord .bm-page { height: calc(832 * var(--u)); display: block; padding: 0; }
@@ -625,3 +625,7 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   #p-bord .bord-info .bi-left, #p-bord .bord-info .bi-right, #m-bord .bm-intro, #m-bord .bm-how { line-height: calc(18.9 * var(--u)); }
   #p-bord .bord-info ol { padding-left: calc(19 * var(--u)); }
 }
+
+/* About page (polygamy): words that answer the mouse (abouttext.js) */
+.p .about-text .aw { position: relative; white-space: nowrap; }
+.p .about-text .aw-o { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; clip-path: inset(-20% 100% -20% 0); white-space: nowrap; }
