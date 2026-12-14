@@ -678,3 +678,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Interview pages end on Coraline's gold: the strip Safari leaves under the page is gold too, not the blue of the body behind Anja */
 html[data-side="poly"]:has(#stage-coraline) { background-color: var(--poly-gold); }
+
+/* The Anja page runs on into Coraline, and its body is blue behind a gold last section: any strip of body left at the very end is gold too (Anja's own section paints its blue itself) */
+html[data-side="poly"] body.bg-ice:has(#stage-coraline) { background: var(--poly-gold); }
