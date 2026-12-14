@@ -658,3 +658,6 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
 }
 
 html.bord-info .chrome-menu { visibility: hidden; }   /* the help page has its own Back: no menu button on top of it */
+
+/* About page, polygamy: the ABC Dinamo link is green (the polygamy green) */
+.p .about-text a.dinamo { color: #007E0A; }
