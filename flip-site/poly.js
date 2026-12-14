@@ -8,10 +8,12 @@
   new MutationObserver(() => {
     const side = html.dataset.side, from = reg[side === "poly" ? "mono" : "poly"], to = reg[side], token = ++flipToken;
     syncHtml();
+    document.querySelectorAll(".chrome-home, .chrome-heart").forEach(b => b.dispatchEvent(new Event("pointerleave")));   // a hover left half-way by the flip must not leave a button faded out
     if (!from || !to) return;
     const go = () => {   // wait for the turn to finish: a rotated page cannot be measured
       if (token !== flipToken) return;
       if (html.classList.contains("turning")) { requestAnimationFrame(go); return; }
+      to.reload();   // the answers are shared: pick up anything filled in on the other side
       if (!from.info() && to.info()) to.closeInfo();
       const k = from.open() ? from.open().dataset.cat : null;
       if (to.open() && to.open().dataset.cat !== k) to.hide();
@@ -32,7 +34,7 @@
   const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden;width:calc(1000 * var(--u));height:0;left:0;top:0"; stage.appendChild(probe);
   const U = () => probe.offsetWidth / 1000 || 1;   // layout width, not the drawn one: while the page is mid-flip it is rotated and a drawn width would be wrong
   //                                  // TBD: how far the category zooms
-  const KEY = mono ? "pm-bord-answers-m" : "pm-bord-answers";
+  const KEY = "pm-bord-answers-v2";   // one set of answers for both sides, kept as the number of the note (Yes = 0 ...), since the two sides word the notes differently
   const NOTES = mono ? ["Yes", "Maybe", "Maybe in the Future", "Let’s talk", "Definitely no"] : ["Yes", "Maybe", "Maybe In The Future", "Let's Talk", "Definitely No"];   // the suggested notations from the smorgasbord image
 
   // Categories and the options inside them. Options come from the three smorgasbord images; where they overlapped, each is listed once.
@@ -70,8 +72,9 @@
 
   // answers[cat][option] = notation
   let answers = {};
-  try { answers = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} renderPrint(); };
+  const load = () => { answers = {}; try { const raw = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(raw).forEach(k => { answers[k] = {}; Object.keys(raw[k]).forEach(o => { const t = NOTES[raw[k][o]]; if (t) answers[k][o] = t; }); }); } catch (e) {} };
+  load();
+  const save = () => { try { const raw = {}; Object.keys(answers).forEach(k => { raw[k] = {}; Object.keys(answers[k]).forEach(o => { const i = NOTES.indexOf(answers[k][o]); if (i >= 0) raw[k][o] = i; }); }); sessionStorage.setItem(KEY, JSON.stringify(raw)); } catch (e) {} renderPrint(); };
   const cats = [...stage.querySelectorAll(".cat")];
   const count = k => Object.keys(answers[k] || {}).length;
   const orn = (el, on) => { if (mono && window.pmOrnament) pmOrnament.pin(el, on); };   // monogamy: a finished choice keeps the ornament on top
@@ -239,7 +242,7 @@
   const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.clientWidth / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", rowY(m[1])); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats); if (window.ResizeObserver) new ResizeObserver(centreCats).observe(stage);   // the other side starts hidden (zero width): lay the labels out again whenever the page is flipped to it
   refresh(); renderPrint();
-  reg[mono ? "mono" : "poly"] = { open: () => open, info: () => stage.classList.contains("info"), hide, openInfo, closeInfo, showBy: k => { const c = cats.find(x => x.dataset.cat === k); if (c) show(c); } };
+  reg[mono ? "mono" : "poly"] = { reload: () => { load(); refresh(); if (open) paintOptions(); renderPrint(); }, open: () => open, info: () => stage.classList.contains("info"), hide, openInfo, closeInfo, showBy: k => { const c = cats.find(x => x.dataset.cat === k); if (c) show(c); } };
   syncHtml();
   }
 })();
