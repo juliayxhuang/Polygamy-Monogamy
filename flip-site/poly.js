@@ -1,5 +1,26 @@
 /* Interactions built from the Figma frames: the polygamy smorgasbord. */
 (() => {
+  // both boards live on this page and the page flips between them: the <html> classes follow whichever board is showing, and a flip lands on the matching page
+  // (same category open, same "?" page open) instead of wherever the other board was left
+  const reg = {}, html = document.documentElement, phoneMQ = matchMedia("(max-width: 760px)");
+  const syncHtml = () => { const a = reg[html.dataset.side]; if (!a) return; html.classList.toggle("bord-zoomed", !!a.open() || (a.info() && !phoneMQ.matches)); html.classList.toggle("bord-info", a.info()); };
+  let flipToken = 0;
+  new MutationObserver(() => {
+    const side = html.dataset.side, from = reg[side === "poly" ? "mono" : "poly"], to = reg[side], token = ++flipToken;
+    syncHtml();
+    if (!from || !to) return;
+    const go = () => {   // wait for the turn to finish: a rotated page cannot be measured
+      if (token !== flipToken) return;
+      if (html.classList.contains("turning")) { requestAnimationFrame(go); return; }
+      if (!from.info() && to.info()) to.closeInfo();
+      const k = from.open() ? from.open().dataset.cat : null;
+      if (to.open() && to.open().dataset.cat !== k) to.hide();
+      if (k && !to.open()) to.showBy(k);
+      if (from.info() && !to.info()) to.openInfo();
+      syncHtml();
+    };
+    go();
+  }).observe(html, { attributes: true, attributeFilter: ["data-side"] });
   [document.getElementById("p-bord"), document.getElementById("m-bord")].forEach(st => { if (st) setup(st); });
   function setup(stage) {
   /* Smorgasbord (polygamy): click a category, click options, then click how you feel about each one. Answers are kept for this visit (this tab). */
@@ -130,7 +151,7 @@
     if (phone.matches) { ZOOM = 2.15; CIRCLE = PHONE; LIMX = stage.getBoundingClientRect().width / 2 / U() - 12; LIMRX = LIMX; LIMRY = 200; } else { ZOOM = 2.5; CIRCLE = DESK; LIMX = 736; LIMRX = 700; LIMRY = 320; }
     const r = cat.getBoundingClientRect(), s = stage.getBoundingClientRect();
     const u = U(), tx = s.left + s.width / 2 + CIRCLE.cx * u - (r.left + r.width / 2), ty = s.top + CIRCLE.cy * u - (r.top + r.height / 2);
-    open = cat; active = null; stage.classList.add("zoomed"); document.documentElement.classList.add("bord-zoomed"); cat.classList.add("on");
+    open = cat; active = null; stage.classList.add("zoomed"); cat.classList.add("on"); syncHtml();
     cat.style.transform = `translate(${tx}px, ${ty}px) scale(${ZOOM})`;
     opts.replaceChildren();
     OPTS[cat.dataset.cat].forEach(text => {
@@ -185,12 +206,12 @@
   function hide() {
     if (!open) return;
     opts.hidden = true; notes.hidden = true; close.hidden = true;
-    open.style.transform = ""; open.classList.remove("on"); stage.classList.remove("zoomed"); document.documentElement.classList.remove("bord-zoomed"); open = null; active = null;
+    open.style.transform = ""; open.classList.remove("on"); stage.classList.remove("zoomed"); open = null; active = null; syncHtml();
   }
   cats.forEach(c => c.addEventListener("click", () => { if (!open) show(c); }));
   // "?" opens the page about the board; Back closes it
-  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); if (phone.matches) window.scrollTo(0, 0); stage.classList.add("info"); document.documentElement.classList.add("bord-info"); info.hidden = false; close.hidden = false; document.documentElement.classList.toggle("bord-zoomed", !phone.matches); }   // on a phone the help page scrolls
-  function closeInfo() { stage.classList.remove("info"); document.documentElement.classList.remove("bord-info"); info.hidden = true; if (!open) { close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); } else document.documentElement.classList.add("bord-zoomed"); }   // from a category page, Back returns to that category
+  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); if (phone.matches) window.scrollTo(0, 0); stage.classList.add("info"); info.hidden = false; close.hidden = false; syncHtml(); }   // on a phone the help page scrolls
+  function closeInfo() { stage.classList.remove("info");  info.hidden = true; if (!open) close.hidden = true; syncHtml(); }   // from a category page, Back returns to that category
   helpBtn.addEventListener("click", openInfo);
   if (mono && window.pmOrnament) { const t = info.querySelector(".bm-title"); if (t) { pmOrnament.attach(t, "above"); pmOrnament.pin(t, true); } }   // the ornament over the title of the "?" page stays
   // clicking anywhere that is not a button does what Back does
@@ -218,5 +239,7 @@
   const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.clientWidth / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", rowY(m[1])); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats); if (window.ResizeObserver) new ResizeObserver(centreCats).observe(stage);   // the other side starts hidden (zero width): lay the labels out again whenever the page is flipped to it
   refresh(); renderPrint();
+  reg[mono ? "mono" : "poly"] = { open: () => open, info: () => stage.classList.contains("info"), hide, openInfo, closeInfo, showBy: k => { const c = cats.find(x => x.dataset.cat === k); if (c) show(c); } };
+  syncHtml();
   }
 })();
