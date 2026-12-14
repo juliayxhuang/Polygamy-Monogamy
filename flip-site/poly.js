@@ -188,8 +188,8 @@
   }
   cats.forEach(c => c.addEventListener("click", () => { if (!open) show(c); }));
   // "?" opens the page about the board; Back closes it
-  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); if (phone.matches) window.scrollTo(0, 0); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.add("bord-zoomed"); }
-  function closeInfo() { stage.classList.remove("info"); info.hidden = true; if (!open) { close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); } }   // from a category page, Back returns to that category
+  function openInfo() { if (stage.classList.contains("info")) return; setMenu(false); if (phone.matches) window.scrollTo(0, 0); stage.classList.add("info"); info.hidden = false; close.hidden = false; document.documentElement.classList.toggle("bord-zoomed", !phone.matches); }   // on a phone the help page scrolls
+  function closeInfo() { stage.classList.remove("info"); info.hidden = true; if (!open) { close.hidden = true; document.documentElement.classList.remove("bord-zoomed"); } else document.documentElement.classList.add("bord-zoomed"); }   // from a category page, Back returns to that category
   helpBtn.addEventListener("click", openInfo);
   if (mono && window.pmOrnament) { const t = info.querySelector(".bm-title"); if (t) { pmOrnament.attach(t, "above"); pmOrnament.pin(t, true); } }   // the ornament over the title of the "?" page stays
   // clicking anywhere that is not a button does what Back does
@@ -204,9 +204,17 @@
   close.addEventListener("click", () => { if (stage.classList.contains("info")) closeInfo(); else hide(); });
   addEventListener("keydown", e => { if (e.key === "Escape") { if (stage.classList.contains("info")) closeInfo(); else hide(); setMenu(false); } });
   // the main page is laid out about the middle: each label is centred on its own x (data-cx), whatever its width
-  const BORD_EDGE_SHIFT_POLY = 50;   // TBD: the same, polygamy side (the glyph word in the middle is taller than the monogamy one)
-  const BORD_EDGE_SHIFT = 90;   // TBD: phone main board — how far each block of categories moves in from the top / bottom edge toward the middle word
-  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.getBoundingClientRect().width / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", m[1] + (m[1] < 470 ? 1 : -1) * (mono ? BORD_EDGE_SHIFT : BORD_EDGE_SHIFT_POLY)); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
+  // phone main board: both blocks of categories are laid out from the screen's own height, so the space under the top bar equals the space above the bottom buttons,
+  // the rows are evenly spaced, and the middle word is centred. TBD: all four numbers.
+  const NAV_BOTTOM = 62, BTN_ZONE = 70, EDGE_GAP = 30, WORD_HALF = mono ? 48 : 92;
+  let gcy = 470;
+  const rowY = my => {
+    const H = Math.max(innerHeight / U(), 720), top = my < 470, row = Math.round(((top ? my : my - 570) - 54) / 59);
+    const y0 = NAV_BOTTOM + EDGE_GAP, yEnd = H - BTN_ZONE - EDGE_GAP - 20, p = Math.max(30, Math.min(66, (H / 2 - WORD_HALF - y0 - 36) / 4));
+    gcy = H / 2; stage.style.setProperty("--gcy", gcy.toFixed(1)); stage.style.setProperty("--gdy", (gcy - 450 - (mono ? 0 : 25)).toFixed(1));
+    return top ? y0 + row * p : yEnd - (4 - row) * p;
+  };
+  const centreCats = () => { const u = U(); cats.forEach(c => { const cx = parseFloat(c.dataset.cx); if (!isNaN(cx)) c.style.setProperty("--x", (cx - c.offsetWidth / u / 2).toFixed(1)); const m = (c.dataset.m || "").split(",").map(parseFloat); if (m.length === 2 && !isNaN(m[0])) { const w = c.offsetWidth / u, W = stage.getBoundingClientRect().width / u, mx = Math.max(12 + w / 2, Math.min(W - 12 - w / 2, m[0])); c.style.setProperty("--mx", (mx - w / 2).toFixed(1)); c.style.setProperty("--my", rowY(m[1])); } }); };   // phone layout: data-m is "centre x, top" on the 393-wide frame
   centreCats(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centreCats); addEventListener("resize", centreCats); if (window.ResizeObserver) new ResizeObserver(centreCats).observe(stage);   // the other side starts hidden (zero width): lay the labels out again whenever the page is flipped to it
   refresh(); renderPrint();
   }
