@@ -675,3 +675,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 760px) {
   .stage .grp .pers { font-size: calc(var(--pers-m-tbd, 72) * var(--u)); }
 }
+
+/* Interview pages end on Coraline's gold: the strip Safari leaves under the page is gold too, not the blue of the body behind Anja */
+html[data-side="poly"]:has(#stage-coraline) { background-color: var(--poly-gold); }
