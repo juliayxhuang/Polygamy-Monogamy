@@ -664,3 +664,9 @@ html.bord-info .chrome-menu { visibility: hidden; }   /* the help page has its o
 
 /* iPhone Safari enlarges the text of wide blocks on its own ("text inflation"), which narrows the lines; keep every size exactly as set */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Safari's "pretty" line breaking re-flows whole paragraphs and cuts the lines short (a wide gap on the right); Chrome only tidies the last line. In Safari, plain wrapping. */
+@supports (font: -apple-system-body) {
+  .stage .col p, .stage .grp p, .m-col p, .stage .about-text p, .bord-info p, .bord-info li,
+  #m-bord .bord-info p, #m-bord .bord-info ol, #m-bord .bord-info li { text-wrap: wrap; }
+}
