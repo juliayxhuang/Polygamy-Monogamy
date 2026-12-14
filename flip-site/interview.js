@@ -517,3 +517,18 @@
     setTimeout(refresh, 400); setTimeout(refresh, 1500);
   }
 })();
+
+/* The strip Safari leaves under the page (where its bottom bar floats) shows the page's own background. Keep that background the colour of the section at the bottom of the screen, so the last section runs right to the edge. */
+(function () {
+  var root = document.documentElement, stages = [].slice.call(document.querySelectorAll(".stage")), ticking = false;
+  if (!stages.length) return;
+  function paint() {
+    ticking = false;
+    var y = innerHeight - 2, hit = null;
+    stages.forEach(function (s) { if (!s.offsetParent) return; var r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) hit = s; });
+    var c = hit && getComputedStyle(hit).backgroundColor;
+    root.style.backgroundColor = c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent" ? c : "";
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+})();

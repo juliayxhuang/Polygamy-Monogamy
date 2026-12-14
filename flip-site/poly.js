@@ -151,6 +151,7 @@
 
   function show(cat) {
     if (phone.matches) window.scrollTo(0, 0);   // the category page is laid out from the top of the stage
+    if (phone.matches) { const H = Math.max(innerHeight / U(), 560); PHONE.cy = Math.round(Math.min(366, H * .36)); stage.style.setProperty("--circle-cy-tbd", PHONE.cy); }   // short screens (Safari with its bars): the whole category page sits higher
     if (phone.matches) { ZOOM = 2.15; CIRCLE = PHONE; LIMX = stage.getBoundingClientRect().width / 2 / U() - 12; LIMRX = LIMX; LIMRY = 200; } else { ZOOM = 2.5; CIRCLE = DESK; LIMX = 736; LIMRX = 700; LIMRY = 320; }
     const r = cat.getBoundingClientRect(), s = stage.getBoundingClientRect();
     const u = U(), tx = s.left + s.width / 2 + CIRCLE.cx * u - (r.left + r.width / 2), ty = s.top + CIRCLE.cy * u - (r.top + r.height / 2);
@@ -204,6 +205,10 @@
       best = []; put(rowsOf(above).reverse().reverse(), -1); put(rowsOf(below), 1);
     }
     kids.forEach((b, i) => { b.style.setProperty("--px", best[i].x.toFixed(1)); b.style.setProperty("--py", best[i].y.toFixed(1)); });
+    if (phone.matches) {   // the notes sit under the options, but never lower than the bottom buttons allow
+      const H = Math.max(innerHeight / U(), 560), maxY = Math.max.apply(null, kids.map((b, i) => CIRCLE.cy + best[i].y + sizes[i].h / 2));
+      stage.style.setProperty("--notes-top", Math.min(655, Math.max(maxY + 30, H - 255)).toFixed(0));
+    }
     paintOptions(); opts.hidden = false; notes.hidden = false; close.hidden = false;
   }
   function hide() {

@@ -609,7 +609,7 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
   /* a category page: the name in the middle, its parts on a ring round it, the notes stacked underneath */
   #p-bord .bord-opts button, #m-bord .bord-opts button { font-size: calc(var(--bord-m-opt-tbd) * var(--u)); }
   #p-bord .bord-opts .note, #m-bord .bord-opts .note { font-size: calc(13 * var(--u)); }
-  #p-bord .bord-notes, #m-bord .bord-notes { top: calc(655 * var(--u)); flex-direction: column; flex-wrap: nowrap; align-items: center; gap: calc(14 * var(--u)); }
+  #p-bord .bord-notes, #m-bord .bord-notes { top: calc(var(--notes-top, 655) * var(--u)); flex-direction: column; flex-wrap: nowrap; align-items: center; gap: calc(14 * var(--u)); }
   #p-bord .bord-notes button, #m-bord .bord-notes button { font-size: calc(var(--bord-m-note-tbd) * var(--u)); }
   /* the "?" page */
   #p-bord .bord-info { --lift: 0; --info-down: 50; height: calc(1000 * var(--u)); }   /* TBD: --info-down moves the whole help page below the top bar */
@@ -669,4 +669,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @supports (font: -apple-system-body) {
   .stage .col p, .stage .grp p, .m-col p, .stage .about-text p, .bord-info p, .bord-info li,
   #m-bord .bord-info p, #m-bord .bord-info ol, #m-bord .bord-info li { text-wrap: wrap; }
+}
+
+/* phone: the one word inside the "Centering my life around one person" ring is smaller, so it stays inside the ring (TBD size) */
+@media (max-width: 760px) {
+  .stage .grp .pers { font-size: calc(var(--pers-m-tbd, 72) * var(--u)); }
 }
