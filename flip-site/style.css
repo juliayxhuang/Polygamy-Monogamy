@@ -661,3 +661,6 @@ html.bord-info .chrome-menu { visibility: hidden; }   /* the help page has its o
 
 /* About page, polygamy: the ABC Dinamo link is green (the polygamy green) */
 .p .about-text a.dinamo { color: #007E0A; }
+
+/* iPhone Safari enlarges the text of wide blocks on its own ("text inflation"), which narrows the lines; keep every size exactly as set */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
