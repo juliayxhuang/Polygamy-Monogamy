@@ -656,3 +656,5 @@ html[data-side="mono"] #bord-print.p, html[data-side="poly"] #bord-print.m { dis
 @media (max-width: 760px) {
   .stage .bord-share-menu { right: calc(var(--chrome-right-tbd) * var(--uw) + var(--btn-h) * 1.331 + 8px); left: calc(var(--chrome-side-tbd) * var(--uw) + var(--btn-h) * 1.1327 + 8px); bottom: var(--btn-top); height: var(--btn-h); flex-direction: row; align-items: center; justify-content: center; gap: 22px; }
 }
+
+html.bord-info .chrome-menu { visibility: hidden; }   /* the help page has its own Back: no menu button on top of it */
